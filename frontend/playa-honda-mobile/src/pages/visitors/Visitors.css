@@ -1,0 +1,188 @@
+/* ---- Resumen de invitados ------------------------------------------------ */
+
+.ph-visitor-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ph-visitors-add {
+  margin-bottom: 16px;
+}
+
+/* ---- Listado de invitados ------------------------------------------------ */
+
+.ph-visitors-card {
+  margin-top: 12px;
+  padding: 2px 16px;
+  border-radius: 24px;
+}
+
+.ph-visitor-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 0;
+  border: none;
+  border-bottom: 1px solid rgba(16, 35, 63, 0.06);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.16s ease;
+}
+
+.ph-visitor-row:last-child {
+  border-bottom: none;
+}
+
+.ph-visitor-row:active {
+  opacity: 0.72;
+}
+
+.ph-visitor-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ph-visitor-name {
+  font-size: 0.8438rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ph-text);
+}
+
+.ph-visitor-meta {
+  font-size: 0.7188rem;
+  line-height: 1.4;
+  color: var(--ph-text-secondary);
+}
+
+.ph-visitor-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--ph-text-tertiary);
+}
+
+.ph-visitor-date ion-icon {
+  font-size: 13px;
+}
+
+.ph-visitor-side {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.ph-visitor-side .ph-badge {
+  padding: 2px 8px;
+  font-size: 0.625rem;
+}
+
+.ph-visitor-qr {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.6563rem;
+  font-weight: 600;
+  color: var(--ph-turquoise-700);
+  white-space: nowrap;
+}
+
+.ph-visitor-qr ion-icon {
+  font-size: 14px;
+}
+
+/* ---- Modal de detalle ---------------------------------------------------- */
+
+.ph-visitor-modal {
+  padding: 20px;
+}
+
+.ph-visitor-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ph-visitor-modal-head .ph-modal-title {
+  margin: 0;
+}
+
+.ph-visitor-hero {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+  padding: 13px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.ph-visitor-hero-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ph-visitor-hero-name {
+  font-family: var(--ph-font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ph-navy-800);
+}
+
+.ph-visitor-hero-doc {
+  font-size: 0.7188rem;
+  font-weight: 500;
+  color: var(--ph-text-secondary);
+}
+
+.ph-visitor-hero .ph-badge {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  font-size: 0.6563rem;
+}
+
+.ph-qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.ph-qr-help {
+  margin: 0;
+  font-size: 0.7188rem;
+  line-height: 1.45;
+  color: var(--ph-text-secondary);
+  text-align: center;
+}
+
+.ph-visitor-note {
+  margin-top: 12px;
+}

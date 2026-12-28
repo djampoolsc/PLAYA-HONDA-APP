@@ -1,0 +1,38 @@
+.ph-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ph-avatar--initials {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ph-avatar--light {
+  background: linear-gradient(140deg, rgba(43, 163, 193, 0.24), rgba(43, 163, 193, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: var(--ph-turquoise-700);
+}
+
+.ph-avatar--dark {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  backdrop-filter: var(--ph-glass-blur-sm);
+  -webkit-backdrop-filter: var(--ph-glass-blur-sm);
+}
+
+.ph-avatar--image {
+  object-fit: cover;
+  background: var(--ph-surface-muted);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 12px rgba(16, 35, 63, 0.12);
+}

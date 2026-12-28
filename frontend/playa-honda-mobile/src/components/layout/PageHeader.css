@@ -1,0 +1,36 @@
+.ph-page-header ion-toolbar {
+  --background: rgba(255, 255, 255, 0.58);
+  --border-width: 0 0 1px 0;
+  --border-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: var(--ph-glass-blur);
+  -webkit-backdrop-filter: var(--ph-glass-blur);
+  box-shadow: 0 1px 0 rgba(16, 35, 63, 0.05);
+}
+
+.ph-page-header ion-title {
+  font-family: var(--ph-font-display);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.ph-back-button {
+  --color: var(--ph-navy-800);
+  --background: rgba(255, 255, 255, 0.55);
+  --background-hover: rgba(255, 255, 255, 0.85);
+  --background-activated: rgba(255, 255, 255, 0.9);
+  --border-radius: 14px;
+  --box-shadow: 0 3px 10px rgba(16, 35, 63, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  width: 40px;
+  height: 40px;
+  margin-inline-start: 2px;
+  backdrop-filter: var(--ph-glass-blur-sm);
+  -webkit-backdrop-filter: var(--ph-glass-blur-sm);
+}
+
+.ph-back-button ion-icon {
+  font-size: 22px;
+}
+
+.ph-title-start {
+  padding-inline-start: 16px;
+}

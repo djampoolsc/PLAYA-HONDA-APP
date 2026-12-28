@@ -1,0 +1,240 @@
+.ph-detail-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 20px;
+  border-radius: 26px;
+}
+
+.ph-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.ph-detail-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  font-size: 20px;
+  background: linear-gradient(140deg, rgba(215, 144, 31, 0.24), rgba(215, 144, 31, 0.07));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 12px rgba(215, 144, 31, 0.14);
+  color: var(--ph-gold-600);
+}
+
+.ph-detail-number {
+  font-family: var(--ph-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ph-navy-800);
+}
+
+.ph-detail-concept {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ph-text);
+}
+
+.ph-detail-period {
+  font-size: 0.8125rem;
+  color: var(--ph-text-secondary);
+}
+
+.ph-detail-amount-label {
+  margin-top: 16px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ph-text-tertiary);
+}
+
+.ph-detail-amount {
+  font-family: var(--ph-font-display);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--ph-navy-800);
+}
+
+.ph-detail-section-title {
+  margin-bottom: 10px;
+}
+
+.ph-detail-rows {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 18px;
+}
+
+.ph-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(16, 35, 63, 0.06);
+}
+
+.ph-detail-row:last-child {
+  border-bottom: none;
+}
+
+.ph-detail-row-label {
+  flex-shrink: 0;
+  font-size: 0.7813rem;
+  color: var(--ph-text-secondary);
+}
+
+.ph-detail-row-value {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ph-text);
+  text-align: right;
+}
+
+.ph-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ---- Vista previa del PDF -------------------------------------------------- */
+
+ion-modal.ph-doc-modal {
+  --width: min(94vw, 430px);
+}
+
+.ph-doc-modal-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.ph-doc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ph-doc-head .ph-modal-title {
+  margin: 0;
+}
+
+.ph-doc-preview {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.ph-doc-sheet {
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(16, 35, 63, 0.06);
+  box-shadow: 0 8px 22px rgba(16, 35, 63, 0.08);
+  text-align: center;
+}
+
+.ph-doc-logo {
+  display: block;
+  width: auto;
+  height: 62px;
+  margin: 0 auto 8px;
+}
+
+.ph-doc-kind {
+  margin: 0 0 4px;
+  font-size: 0.6563rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ph-ocean-600);
+}
+
+.ph-doc-number {
+  margin: 0 0 12px;
+  font-family: var(--ph-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ph-navy-800);
+}
+
+.ph-doc-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(16, 35, 63, 0.08);
+  border-bottom: 1px solid rgba(16, 35, 63, 0.08);
+  text-align: left;
+}
+
+.ph-doc-lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.75rem;
+}
+
+.ph-doc-lines span {
+  color: var(--ph-text-secondary);
+}
+
+.ph-doc-lines strong {
+  font-weight: 600;
+  color: var(--ph-text);
+  text-align: right;
+}
+
+.ph-doc-concept {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ph-text);
+  text-align: left;
+}
+
+.ph-doc-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ph-navy-800);
+  text-align: left;
+}
+
+.ph-doc-badge {
+  margin: 8px auto 0;
+}
+
+.ph-doc-note {
+  margin: 12px 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--ph-text-tertiary);
+}
+
+.ph-doc-actions {
+  margin-top: 14px;
+}

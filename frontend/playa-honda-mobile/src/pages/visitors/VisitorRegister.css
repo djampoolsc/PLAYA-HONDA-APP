@@ -1,0 +1,25 @@
+/* ---- Formulario de registro ---------------------------------------------- */
+
+.ph-visitor-time-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+
+.ph-visitor-time-grid .ph-field {
+  min-width: 0;
+}
+
+/* ---- Modal de confirmación ----------------------------------------------- */
+
+.ph-visitor-success {
+  padding: 22px 20px 20px;
+}
+
+.ph-visitor-success .ph-modal-text {
+  margin-bottom: 12px;
+}
+
+.ph-visitor-success .ph-qr-panel {
+  margin-bottom: 0;
+}

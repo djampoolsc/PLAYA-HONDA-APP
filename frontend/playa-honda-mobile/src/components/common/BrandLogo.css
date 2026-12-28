@@ -1,0 +1,58 @@
+.ph-logo {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.ph-logo-full {
+  display: block;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Chip claro para usar el logotipo sobre fondos azul marino */
+.ph-logo--framed {
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 30px rgba(6, 20, 44, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: var(--ph-glass-blur-sm);
+  -webkit-backdrop-filter: var(--ph-glass-blur-sm);
+}
+
+.ph-logo--mark {
+  gap: 10px;
+}
+
+.ph-logo-emblem {
+  display: block;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.ph-logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ph-logo-name {
+  font-family: var(--ph-font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ph-navy-800);
+  white-space: nowrap;
+}
+
+.ph-logo-subtitle {
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ph-ocean-600);
+}

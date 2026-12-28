@@ -1,0 +1,85 @@
+/* ---- Filtros de noticias -------------------------------------------------- */
+
+.ph-news-filters {
+  margin-bottom: 20px;
+}
+
+.ph-news-filters .ph-searchbar {
+  margin-bottom: 10px;
+}
+
+/* ---- Fecha de publicación ------------------------------------------------- */
+
+.ph-news-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--ph-text-tertiary);
+}
+
+.ph-news-date ion-icon {
+  font-size: 14px;
+}
+
+/* ---- Noticia destacada (imagen principal) --------------------------------- */
+
+.ph-card.ph-news-hero {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.ph-news-hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+
+.ph-news-hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ph-news-hero-title {
+  font-family: var(--ph-font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--ph-navy-800);
+}
+
+.ph-news-hero-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ph-text-secondary);
+}
+
+.ph-news-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ph-turquoise-700);
+}
+
+.ph-news-hero-cta ion-icon {
+  font-size: 16px;
+}

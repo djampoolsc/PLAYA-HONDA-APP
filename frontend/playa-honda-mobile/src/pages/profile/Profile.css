@@ -1,0 +1,87 @@
+.ph-profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 26px 20px;
+}
+
+.ph-profile-name {
+  margin: 6px 0 2px;
+  font-family: var(--ph-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--ph-text);
+}
+
+.ph-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.ph-profile-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ph-profile-link-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ph-text);
+}
+
+.ph-profile-link-subtitle {
+  font-size: 0.8125rem;
+  color: var(--ph-text-secondary);
+}
+
+.ph-profile-link-arrow {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: var(--ph-text-tertiary);
+}
+
+.ph-profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px;
+}
+
+.ph-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(16, 35, 63, 0.06);
+}
+
+.ph-profile-row:last-child {
+  border-bottom: none;
+}
+
+.ph-profile-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ph-text-tertiary);
+}
+
+.ph-profile-value {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ph-text);
+  overflow-wrap: anywhere;
+}
