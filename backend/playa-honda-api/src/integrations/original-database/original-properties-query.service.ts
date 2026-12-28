@@ -89,6 +89,196 @@ function mapProperty(row: RawPropertyRow): OriginalPropertyRecord {
 export class OriginalPropertiesQueryService {
   constructor(private readonly originalDatabase: OriginalDatabaseService) {}
 
+  async createProperty(input: {
+    codigo: string;
+    ownerId?: number;
+    ownerDocument?: string;
+    ownerName?: string;
+    ownerEmail?: string;
+    ownerPhone?: string;
+    ownerStatus?: 'activo' | 'inactivo' | 'eliminado';
+    manzana?: string;
+    lote?: number;
+    departamento?: number;
+    partida?: string;
+    cuotaSoles?: number;
+    cuotaInternet?: number;
+  }): Promise<OriginalPropertyRecord> {
+    const codigo = toNullableText(input.codigo);
+    if (!codigo) throw new Error('El código de propiedad es obligatorio.');
+
+    await this.originalDatabase.transaction(async (manager) => {
+      const duplicate = await manager.query(
+        'SELECT codigo FROM Propiedades WHERE codigo = ? LIMIT 1',
+        [codigo],
+      );
+      if (duplicate.length > 0) throw new Error('PROPERTY_CODE_DUPLICATE');
+
+      let ownerId = input.ownerId;
+      if (!ownerId) {
+        if (!input.ownerDocument || !input.ownerName) {
+          throw new Error('OWNER_DETAILS_REQUIRED');
+        }
+        const ownerResult = await manager.query(
+          `INSERT INTO Propietarios
+             (documento, nombre_completo, email, telefono, estado, fe_creacion, fe_actualizado)
+           VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
+          [
+            input.ownerDocument,
+            input.ownerName,
+            input.ownerEmail ?? null,
+            input.ownerPhone ?? null,
+            input.ownerStatus ?? 'activo',
+          ],
+        );
+        ownerId = Number(ownerResult.insertId);
+      } else {
+        const owners = await manager.query(
+          'SELECT id_propietario FROM Propietarios WHERE id_propietario = ? LIMIT 1',
+          [ownerId],
+        );
+        if (owners.length === 0) throw new Error('OWNER_NOT_FOUND');
+      }
+
+      await manager.query(
+        `INSERT INTO Propiedades
+           (codigo, id_propietario, manzana, lote, departamento, partida, cuota_soles, cuota_internet)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          codigo,
+          ownerId,
+          input.manzana ?? null,
+          input.lote ?? null,
+          input.departamento ?? null,
+          input.partida ?? null,
+          input.cuotaSoles ?? null,
+          input.cuotaInternet ?? null,
+        ],
+      );
+    });
+    const property = await this.findPropertyByCode(codigo);
+    if (!property) throw new Error('PROPERTY_NOT_FOUND');
+    return property;
+  }
+
+  async updateProperty(
+    propertyCode: string,
+    input: {
+      codigo?: string;
+      ownerId?: number;
+      ownerDocument?: string;
+      ownerName?: string;
+      ownerEmail?: string;
+      ownerPhone?: string;
+      ownerStatus?: 'activo' | 'inactivo' | 'eliminado';
+      manzana?: string;
+      lote?: number;
+      departamento?: number;
+      partida?: string;
+      cuotaSoles?: number;
+      cuotaInternet?: number;
+    },
+  ): Promise<OriginalPropertyRecord> {
+    const normalizedCode = toNullableText(propertyCode);
+    if (!normalizedCode) throw new Error('PROPERTY_NOT_FOUND');
+
+    await this.originalDatabase.transaction(async (manager) => {
+      const existingRows = await manager.query(
+        'SELECT id_propietario FROM Propiedades WHERE codigo = ? LIMIT 1',
+        [normalizedCode],
+      );
+      if (existingRows.length === 0) throw new Error('PROPERTY_NOT_FOUND');
+
+      let ownerId = Number(existingRows[0].id_propietario);
+      if (input.ownerId !== undefined) {
+        ownerId = input.ownerId;
+        const owners = await manager.query(
+          'SELECT id_propietario FROM Propietarios WHERE id_propietario = ? LIMIT 1',
+          [ownerId],
+        );
+        if (owners.length === 0) throw new Error('OWNER_NOT_FOUND');
+      }
+
+      if (
+        input.ownerDocument !== undefined ||
+        input.ownerName !== undefined ||
+        input.ownerEmail !== undefined ||
+        input.ownerPhone !== undefined ||
+        input.ownerStatus !== undefined
+      ) {
+        await manager.query(
+          `UPDATE Propietarios
+             SET documento = COALESCE(?, documento),
+                 nombre_completo = COALESCE(?, nombre_completo),
+                 email = COALESCE(?, email),
+                 telefono = COALESCE(?, telefono),
+                 estado = COALESCE(?, estado),
+                 fe_actualizado = NOW()
+           WHERE id_propietario = ?`,
+          [
+            input.ownerDocument ?? null,
+            input.ownerName ?? null,
+            input.ownerEmail ?? null,
+            input.ownerPhone ?? null,
+            input.ownerStatus ?? null,
+            ownerId,
+          ],
+        );
+      }
+
+      const nextCode = input.codigo ? toNullableText(input.codigo) : normalizedCode;
+      if (!nextCode) throw new Error('PROPERTY_NOT_FOUND');
+      if (nextCode !== normalizedCode) {
+        const duplicate = await manager.query(
+          'SELECT codigo FROM Propiedades WHERE codigo = ? LIMIT 1',
+          [nextCode],
+        );
+        if (duplicate.length > 0) throw new Error('PROPERTY_CODE_DUPLICATE');
+      }
+
+      await manager.query(
+        `UPDATE Propiedades
+           SET codigo = ?,
+               id_propietario = ?,
+               manzana = COALESCE(?, manzana),
+               lote = COALESCE(?, lote),
+               departamento = COALESCE(?, departamento),
+               partida = COALESCE(?, partida),
+               cuota_soles = COALESCE(?, cuota_soles),
+               cuota_internet = COALESCE(?, cuota_internet)
+         WHERE codigo = ?`,
+        [
+          nextCode,
+          ownerId,
+          input.manzana ?? null,
+          input.lote ?? null,
+          input.departamento ?? null,
+          input.partida ?? null,
+          input.cuotaSoles ?? null,
+          input.cuotaInternet ?? null,
+          normalizedCode,
+        ],
+      );
+    });
+
+    const nextCode = input.codigo ? toNullableText(input.codigo) : normalizedCode;
+    const result = await this.findPropertyByCode(nextCode!);
+    if (!result) throw new Error('PROPERTY_NOT_FOUND');
+    return result;
+  }
+
+  async deleteProperty(propertyCode: string): Promise<void> {
+    const normalizedCode = toNullableText(propertyCode);
+    if (!normalizedCode) throw new Error('PROPERTY_NOT_FOUND');
+    await this.originalDatabase.transaction(async (manager) => {
+      const result = await manager.query(
+        'DELETE FROM Propiedades WHERE codigo = ?',
+        [normalizedCode],
+      );
+      if (Number(result.affectedRows ?? 0) === 0) throw new Error('PROPERTY_NOT_FOUND');
+    });
+  }
+
   async listProperties(
     options: PropertyListOptions = {},
   ): Promise<OriginalListResult<OriginalPropertyRecord>> {
@@ -161,6 +351,19 @@ export class OriginalPropertiesQueryService {
     const rows = await this.originalDatabase.queryReadOnly<RawPropertyRow[]>(
       `${PROPERTY_SELECT} WHERE pr.codigo = ? ORDER BY pr.codigo LIMIT 1`,
       [normalized],
+    );
+    return rows[0] ? mapProperty(rows[0]) : null;
+  }
+
+  async findPropertyByCodeOrPartida(lookup: string): Promise<OriginalPropertyRecord | null> {
+    const normalized = toNullableText(lookup);
+    if (!normalized) {
+      return null;
+    }
+
+    const rows = await this.originalDatabase.queryReadOnly<RawPropertyRow[]>(
+      `${PROPERTY_SELECT} WHERE pr.codigo = ? OR pr.partida = ? ORDER BY pr.codigo LIMIT 1`,
+      [normalized, normalized],
     );
     return rows[0] ? mapProperty(rows[0]) : null;
   }

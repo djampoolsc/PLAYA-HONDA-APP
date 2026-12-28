@@ -6,6 +6,7 @@ import {
   HttpCode,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   Req,
@@ -19,6 +20,8 @@ import { ResponseMessage } from '../../common/decorators/response-message.decora
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import { getRequestContext } from '../../common/utils/request-context.js';
 import { CreatePropertyLinkDto } from './dto/create-property-link.dto.js';
+import { CreateOriginalPropertyDto } from './dto/create-original-property.dto.js';
+import { UpdateOriginalPropertyDto } from './dto/update-original-property.dto.js';
 import { PropertiesQueryDto } from './dto/properties-query.dto.js';
 import { PropertyLinksQueryDto } from './dto/property-links-query.dto.js';
 import { PropertiesService } from './properties.service.js';
@@ -39,6 +42,34 @@ export class PropertiesController {
   })
   list(@CurrentUser() actor: AuthenticatedUser, @Query() query: PropertiesQueryDto) {
     return this.propertiesService.list(actor, query);
+  }
+
+  @Post()
+  @RequirePermissions('properties.manage')
+  @HttpCode(201)
+  @ResponseMessage('Propiedad creada correctamente.')
+  @ApiOperation({ summary: 'Crear una propiedad en la base original' })
+  createOriginalProperty(@Body() dto: CreateOriginalPropertyDto) {
+    return this.propertiesService.createOriginalProperty(dto);
+  }
+
+  @Patch(':id')
+  @RequirePermissions('properties.manage')
+  @ResponseMessage('Propiedad actualizada correctamente.')
+  @ApiOperation({ summary: 'Actualizar una propiedad en la base original' })
+  updateOriginalProperty(
+    @Param('id') propertyCode: string,
+    @Body() dto: UpdateOriginalPropertyDto,
+  ) {
+    return this.propertiesService.updateOriginalProperty(propertyCode, dto);
+  }
+
+  @Delete(':id')
+  @RequirePermissions('properties.manage')
+  @ResponseMessage('Propiedad eliminada correctamente.')
+  @ApiOperation({ summary: 'Eliminar una propiedad de la base original' })
+  deleteOriginalProperty(@Param('id') propertyCode: string) {
+    return this.propertiesService.deleteOriginalProperty(propertyCode);
   }
 
   @Get('links')

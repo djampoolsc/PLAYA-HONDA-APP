@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
 export class CreatePropertyLinkDto {
   @ApiProperty({ example: 3, minimum: 1, description: 'Usuario de la aplicación que será vinculado.' })
@@ -20,4 +20,13 @@ export class CreatePropertyLinkDto {
   @IsString()
   @MaxLength(50)
   partida?: string;
+
+  @ApiPropertyOptional({
+    example: false,
+    description:
+      'Si es true, la administración puede vincular la propiedad aunque el DNI no figure como propietario activo en la intranet.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  manualOverride?: boolean;
 }

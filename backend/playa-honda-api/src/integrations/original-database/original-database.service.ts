@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 
 import { ORIGINAL_CONNECTION } from '../../database/connection-names.js';
 import { assertReadOnlySql } from './read-only-sql.js';
@@ -28,5 +28,9 @@ export class OriginalDatabaseService {
 
   async ping(): Promise<void> {
     await this.dataSource.query('SELECT 1');
+  }
+
+  async transaction<T>(operation: (manager: EntityManager) => Promise<T>): Promise<T> {
+    return this.dataSource.transaction(operation);
   }
 }

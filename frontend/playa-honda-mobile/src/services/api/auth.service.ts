@@ -88,7 +88,14 @@ export const authService = {
 
   async register(payload: RegisterPayload): Promise<AuthSession> {
     if (API_CONFIG.mode === 'http') {
-      return httpRequest<AuthSession>('/auth/register', { method: 'POST', body: payload });
+      const { propertyNumber, ...userData } = payload;
+      return httpRequest<AuthSession>('/auth/register', {
+        method: 'POST',
+        body: {
+          ...userData,
+          propertyCode: propertyNumber.trim(),
+        },
+      });
     }
     return mockRegister(payload);
   },

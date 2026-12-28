@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../lib/auth';
 import { labelRole } from '../lib/format';
@@ -63,7 +63,38 @@ const NAV_GROUPS: NavGroup[] = [
 export default function AdminLayout() {
   const { user, logout, hasPermission } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
+
+  // Cierra el menú móvil al cambiar de sección.
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  // Con el menú abierto en móvil: bloquea el scroll del fondo y cierra con Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  // Si la ventana pasa a escritorio, el menú lateral deja de ser un panel deslizante.
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 901px)');
+    const onChange = () => {
+      if (media.matches) setOpen(false);
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
 
   const groups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -79,13 +110,21 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-shell">
-      <aside className={`sidebar${open ? ' sidebar-open' : ''}`}>
+      <aside id="admin-sidebar" className={`sidebar${open ? ' sidebar-open' : ''}`}>
         <div className="sidebar-brand">
           <img src="/brand/logo-emblem.png" alt="Playa La Honda" />
           <div>
             <strong>Playa La Honda</strong>
             <span>Panel de administración</span>
           </div>
+          <button
+            type="button"
+            className="icon-btn sidebar-close"
+            onClick={() => setOpen(false)}
+            aria-label="Cerrar menú"
+          >
+            ×
+          </button>
         </div>
 
         <nav className="sidebar-nav" aria-label="Menú principal">
@@ -125,7 +164,9 @@ export default function AdminLayout() {
             type="button"
             className="icon-btn topbar-toggle"
             onClick={() => setOpen((value) => !value)}
-            aria-label="Abrir menú"
+            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            aria-controls="admin-sidebar"
+            aria-expanded={open}
           >
             ☰
           </button>
@@ -141,7 +182,7 @@ export default function AdminLayout() {
               <span>{labelRole(user?.role?.code, user?.role?.name)}</span>
             </div>
           </div>
-          <button type="button" className="btn btn-sm btn-outline" onClick={handleLogout}>
+          <button type="button" className="btn btn-sm btn-outline topbar-logout" onClick={handleLogout}>
             Cerrar sesión
           </button>
         </header>

@@ -14,7 +14,7 @@ import {
 } from '../components/ui';
 import { apiRequest, type Paginated } from '../lib/api';
 import { formatDate, labelStatus } from '../lib/format';
-import type { PropertyLinkItem, UserItem } from '../lib/types';
+import type { PropertyLinkItem, PropertySummary, UserItem } from '../lib/types';
 
 const STATUS_OPTIONS = ['PENDING', 'VERIFIED', 'REJECTED', 'REVOKED'];
 
@@ -34,8 +34,15 @@ export default function Links() {
   const [userId, setUserId] = useState('');
   const [newPropertyCode, setNewPropertyCode] = useState('');
   const [partida, setPartida] = useState('');
+  const [manualOverride, setManualOverride] = useState(false);
+  const [candidates, setCandidates] = useState<PropertySummary[] | null>(null);
+  const [candidateLoading, setCandidateLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+
+  const selectedUser = users.find((item) => String(item.id) === userId) ?? null;
+  const selectedDni = selectedUser?.dni?.trim() ?? '';
+  const activeCandidates = (candidates ?? []).filter((item) => item.status === 'Activa');
 
   useEffect(() => {
     let active = true;
@@ -50,6 +57,37 @@ export default function Links() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!selectedUser) {
+      setCandidates(null);
+      setCandidateLoading(false);
+      return;
+    }
+    if (!selectedDni) {
+      setCandidates([]);
+      setCandidateLoading(false);
+      return;
+    }
+    let active = true;
+    setCandidates(null);
+    setCandidateLoading(true);
+    apiRequest<Paginated<PropertySummary>>('/properties', {
+      query: { ownerDocument: selectedDni, limit: 50 },
+    })
+      .then((result) => {
+        if (active) setCandidates(result.items);
+      })
+      .catch(() => {
+        if (active) setCandidates(null);
+      })
+      .finally(() => {
+        if (active) setCandidateLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedUser, selectedDni]);
 
   useEffect(() => {
     let active = true;
@@ -86,16 +124,26 @@ export default function Links() {
       setCreateError('Indica el código de propiedad o la partida registral.');
       return;
     }
+    if (
+      manualOverride &&
+      !window.confirm(
+        'El vínculo manual omite la verificación del DNI en la intranet. ¿Deseas continuar?',
+      )
+    ) {
+      return;
+    }
     setCreating(true);
     try {
       const body: Record<string, unknown> = { userId: Number(userId) };
       if (newPropertyCode.trim()) body.propertyCode = newPropertyCode.trim();
       if (partida.trim()) body.partida = partida.trim();
+      if (manualOverride) body.manualOverride = true;
       await apiRequest<PropertyLinkItem>('/properties/links', { method: 'POST', body });
       setNotice('Vínculo creado y verificado correctamente.');
       setUserId('');
       setNewPropertyCode('');
       setPartida('');
+      setManualOverride(false);
       reload();
     } catch (err) {
       setCreateError(errorText(err));
@@ -137,12 +185,17 @@ export default function Links() {
         </div>
         {createError ? <ErrorBanner message={createError} /> : null}
         <form className="form-grid form-grid-3" onSubmit={handleCreate}>
-          <label className="field">
+          <label className="field field-full">
             <span>Usuario *</span>
             <select
               className="input"
               value={userId}
-              onChange={(event) => setUserId(event.target.value)}
+              onChange={(event) => {
+                setUserId(event.target.value);
+                setNewPropertyCode('');
+                setPartida('');
+                setCreateError(null);
+              }}
               required
             >
               <option value="">Selecciona un usuario…</option>
@@ -153,6 +206,52 @@ export default function Links() {
               ))}
             </select>
           </label>
+
+          {selectedUser ? (
+            <div className="link-helper field-full">
+              {!selectedDni ? (
+                <p className="link-helper-warn">
+                  Este usuario no tiene DNI registrado. No se puede verificar la titularidad en la
+                  intranet.
+                </p>
+              ) : candidateLoading ? (
+                <p className="muted small">Buscando propiedades a nombre del DNI {selectedDni}…</p>
+              ) : activeCandidates.length > 0 ? (
+                <>
+                  <p className="muted small">
+                    Propiedades activas a nombre del DNI {selectedDni}. Pulsa una para usar su
+                    código:
+                  </p>
+                  <div className="chip-row">
+                    {activeCandidates.map((item) => (
+                      <button
+                        type="button"
+                        key={item.codigo}
+                        className="chip-btn"
+                        onClick={() => {
+                          setNewPropertyCode(item.codigo);
+                          setPartida('');
+                        }}
+                      >
+                        Código {item.codigo} · Mz. {item.manzana || '—'} Lt. {item.lote || '—'}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : candidates === null ? (
+                <p className="muted small">
+                  No se pudieron consultar las propiedades de este DNI. Puedes escribir el código
+                  manualmente.
+                </p>
+              ) : (
+                <p className="link-helper-warn">
+                  El DNI {selectedDni} no figura como propietario activo con propiedades en la
+                  intranet. Revisa el DNI del residente o activa «Vincular manualmente».
+                </p>
+              )}
+            </div>
+          ) : null}
+
           <label className="field">
             <span>Código de propiedad</span>
             <input
@@ -171,9 +270,22 @@ export default function Links() {
               placeholder="Alternativa al código"
             />
           </label>
+          <div className="field-full link-override">
+            <label className="check-field">
+              <input
+                type="checkbox"
+                checked={manualOverride}
+                onChange={(event) => setManualOverride(event.target.checked)}
+              />
+              <span>
+                Vincular manualmente aunque el DNI no figure como propietario activo. Solo para
+                casos revisados por administración; queda registrado en auditoría.
+              </span>
+            </label>
+          </div>
           <div className="form-actions field-full">
             <button type="submit" className="btn btn-primary" disabled={creating}>
-              {creating ? 'Vinculando…' : 'Crear vínculo'}
+              {creating ? 'Vinculando…' : manualOverride ? 'Vincular manualmente' : 'Crear vínculo'}
             </button>
           </div>
         </form>

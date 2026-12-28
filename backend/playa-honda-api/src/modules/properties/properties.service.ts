@@ -32,6 +32,8 @@ import type {
 import { OriginalPropertiesQueryService } from '../../integrations/original-database/original-properties-query.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { CreatePropertyLinkDto } from './dto/create-property-link.dto.js';
+import type { CreateOriginalPropertyDto } from './dto/create-original-property.dto.js';
+import type { UpdateOriginalPropertyDto } from './dto/update-original-property.dto.js';
 import type { PropertiesQueryDto } from './dto/properties-query.dto.js';
 import type { PropertyLinksQueryDto } from './dto/property-links-query.dto.js';
 import { toPropertyDetail, toPropertyLinkDto, toPropertySummary } from './properties.mapper.js';
@@ -95,6 +97,73 @@ export class PropertiesService {
       items: result.items.map(toPropertySummary),
       meta: buildPaginationMeta(result.total, page, limit),
     };
+  }
+
+  async createOriginalProperty(
+    dto: CreateOriginalPropertyDto,
+  ): Promise<PropertyDetailDto> {
+    try {
+      const property = await this.originalProperties.createProperty(dto);
+      return toPropertyDetail(property);
+    } catch (error) {
+      if (error instanceof Error && error.message === 'PROPERTY_CODE_DUPLICATE') {
+        throw new ConflictException('Ya existe una propiedad con ese código.');
+      }
+      if (error instanceof Error && error.message === 'OWNER_NOT_FOUND') {
+        throw new NotFoundException('Propietario no encontrado.');
+      }
+      if (error instanceof Error && error.message === 'OWNER_DETAILS_REQUIRED') {
+        throw new BadRequestException(
+          'Indica el propietario existente o agrega documento y nombre del nuevo propietario.',
+        );
+      }
+      return this.failOriginal(
+        error,
+        'No se pudo crear la propiedad en la base original.',
+        'No se pudo crear la propiedad en este momento.',
+      );
+    }
+  }
+
+  async updateOriginalProperty(
+    propertyCode: string,
+    dto: UpdateOriginalPropertyDto,
+  ): Promise<PropertyDetailDto> {
+    try {
+      const property = await this.originalProperties.updateProperty(propertyCode, dto);
+      return toPropertyDetail(property);
+    } catch (error) {
+      if (error instanceof Error && error.message === 'PROPERTY_CODE_DUPLICATE') {
+        throw new ConflictException('Ya existe una propiedad con ese código.');
+      }
+      if (error instanceof Error && error.message === 'OWNER_NOT_FOUND') {
+        throw new NotFoundException('Propietario no encontrado.');
+      }
+      if (error instanceof Error && error.message === 'PROPERTY_NOT_FOUND') {
+        throw new NotFoundException('Propiedad no encontrada.');
+      }
+      return this.failOriginal(
+        error,
+        'No se pudo actualizar la propiedad en la base original.',
+        'No se pudo actualizar la propiedad en este momento.',
+      );
+    }
+  }
+
+  async deleteOriginalProperty(propertyCode: string): Promise<{ deleted: true }> {
+    try {
+      await this.originalProperties.deleteProperty(propertyCode);
+      return { deleted: true };
+    } catch (error) {
+      if (error instanceof Error && error.message === 'PROPERTY_NOT_FOUND') {
+        throw new NotFoundException('Propiedad no encontrada.');
+      }
+      return this.failOriginal(
+        error,
+        'No se pudo eliminar la propiedad en la base original.',
+        'No se pudo eliminar la propiedad en este momento.',
+      );
+    }
   }
 
   async getById(actor: AuthenticatedUser, propertyCode: string): Promise<PropertyDetailDto> {
@@ -183,11 +252,20 @@ export class PropertiesService {
       );
     }
 
-    const property = await this.findActiveOwnership(document, lookup);
+    let property = await this.findActiveOwnership(document, lookup);
+    let manualOverride = false;
     if (!property) {
-      throw new BadRequestException(
-        'No se pudo verificar que el usuario sea propietario activo de la propiedad indicada.',
-      );
+      if (dto.manualOverride === true) {
+        property = await this.findPropertyByLookup(lookup);
+        if (!property) {
+          throw new BadRequestException(
+            'No se encontró una propiedad con ese código o partida en la intranet.',
+          );
+        }
+        manualOverride = true;
+      } else {
+        throw new BadRequestException(await this.buildOwnershipError(document, lookup));
+      }
     }
 
     const existing = await this.linksRepository.findOne({
@@ -226,6 +304,7 @@ export class PropertiesService {
             targetUserId: user.id,
             propertyCode: property.propertyCode,
             originalOwnerId: property.ownerId,
+            manualOverride,
           },
           context,
           manager,
@@ -254,6 +333,7 @@ export class PropertiesService {
             targetUserId: user.id,
             propertyCode: property.propertyCode,
             originalOwnerId: property.ownerId,
+            manualOverride,
           },
           context,
           manager,
@@ -402,6 +482,45 @@ export class PropertiesService {
         'No se pudo verificar la propiedad en este momento. Intenta más tarde.',
       );
     }
+  }
+
+  private async findPropertyByLookup(lookup: string): Promise<OriginalPropertyRecord | null> {
+    try {
+      return await this.originalProperties.findPropertyByCodeOrPartida(lookup);
+    } catch (error) {
+      return this.failOriginal(
+        error,
+        'No se pudo consultar la propiedad en la base original.',
+        'No se pudo consultar la propiedad en este momento.',
+      );
+    }
+  }
+
+  private async buildOwnershipError(document: string, lookup: string): Promise<string> {
+    const generic =
+      'No se pudo verificar que el usuario sea propietario activo de la propiedad indicada.';
+    try {
+      const owner = await this.originalProperties.findOwnerByDocument(document);
+      if (!owner) {
+        return `El DNI ${document} del usuario no figura como propietario en la intranet. Verifica el DNI o usa el vínculo manual.`;
+      }
+      if (owner.status !== 'activo') {
+        return `El propietario con DNI ${document} figura como "${owner.status || 'sin estado'}" en la intranet; solo se aceptan propietarios activos. Si corresponde, usa el vínculo manual.`;
+      }
+      const properties = await this.originalProperties.listPropertiesByDocument(document);
+      const activeCodes = properties
+        .filter((item) => item.owner.status === 'activo')
+        .map((item) => item.propertyCode)
+        .filter(Boolean);
+      if (activeCodes.length > 0) {
+        const shown = activeCodes.slice(0, 8).join(', ');
+        const suffix = activeCodes.length > 8 ? '…' : '';
+        return `El DNI ${document} es de un propietario activo, pero no del código o partida "${lookup}". Propiedades a su nombre: ${shown}${suffix}.`;
+      }
+    } catch {
+      // Si la verificación adicional falla, se devuelve el mensaje genérico.
+    }
+    return generic;
   }
 
   private failOriginal(error: unknown, logMessage: string, userMessage: string): never {

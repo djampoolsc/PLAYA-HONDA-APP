@@ -1,44 +1,121 @@
 import { Link } from 'react-router-dom';
 
-const FEATURES = [
+const PILLARS = [
+  {
+    icon: '◈',
+    title: 'Diseño paisajista',
+    text: 'Habilitación urbana diseñada por un arquitecto urbanista, con vistas al mar desde distintos ángulos.',
+  },
   {
     icon: '▤',
-    title: 'Recibos y cuotas al día',
-    text: 'Consulta el estado de tus cuotas de mantenimiento e internet desde el teléfono, sin trámites presenciales.',
+    title: 'Lotes independizados',
+    text: 'Propiedades saneadas en Registros Públicos, con partida registral propia.',
   },
   {
-    icon: '◔',
-    title: 'Consumos de agua y luz',
-    text: 'Revisa tus lecturas y consumos registrados por la administración en cada periodo.',
-  },
-  {
-    icon: '◫',
-    title: 'Invitados con código QR',
-    text: 'Registra a tus visitas desde la app. Seguridad valida el ingreso y la salida con un código QR.',
-  },
-  {
-    icon: '✎',
-    title: 'Reclamos e incidencias',
-    text: 'Reporta problemas de la propiedad o áreas comunes, adjunta fotos y sigue el avance de cada caso.',
-  },
-  {
-    icon: '▣',
-    title: 'Comunicados oficiales',
-    text: 'Recibe noticias, avisos de mantenimiento y acuerdos de la administración en un solo lugar.',
-  },
-  {
-    icon: '◔',
-    title: 'Notificaciones',
-    text: 'Avisos importantes directo a tu dispositivo para que no te pierdas ninguna novedad de la comunidad.',
+    icon: '☀',
+    title: '30 años de historia',
+    text: 'Un condominio formado por propietarios que construyeron y hacen crecer Playa Honda.',
   },
 ];
 
-const ADMIN_MODULES = [
-  'Gestión de residentes, roles y vínculos con propiedad',
-  'Reclamos, observaciones, recomendaciones e incidencias con seguimiento',
-  'Autorización de invitados y validación de QR en portería',
-  'Publicación de comunicados y envío de notificaciones',
-  'Consulta de propiedades, recibos y auditoría de acciones',
+const SERVICES = [
+  {
+    icon: '◉',
+    title: 'Servicios básicos',
+    text: 'Los servicios esenciales para el funcionamiento del condominio.',
+    items: ['Agua', 'Luz', 'Desagüe', 'Internet'],
+  },
+  {
+    icon: '⛨',
+    title: 'Servicios de seguridad',
+    text: 'Control del condominio con personal de seguridad y vigilancia las 24 horas.',
+    items: ['Seguridad 24 h', 'Garita de ingreso', 'Cámaras de vigilancia'],
+  },
+  {
+    icon: '⚽',
+    title: 'Instalaciones deportivas',
+    text: 'Espacios para la práctica del deporte en familia y con amigos.',
+    items: ['Fútbol', 'Golf', 'Tenis', 'Frontón'],
+  },
+  {
+    icon: '☼',
+    title: 'Recreativas y otros servicios',
+    text: 'Áreas para disfrutar el verano y compartir en comunidad.',
+    items: ['Piscina para niños', 'Piscina para adultos', 'Juegos para niños', 'Mini market', 'Restaurant'],
+  },
+];
+
+const GALLERY = [
+  { src: '/site/piscinas-mar.jpg', alt: 'Piscinas del condominio frente a la playa', caption: 'Piscinas frente al mar', wide: true },
+  { src: '/site/ingreso.jpg', alt: 'Ingreso principal del condominio', caption: 'Ingreso al condominio' },
+  { src: '/site/atardecer-piscina.jpg', alt: 'Atardecer en la piscina del condominio', caption: 'Atardecer en la piscina' },
+  { src: '/site/aerea-condominio.jpg', alt: 'Vista aérea del condominio y la playa', caption: 'Vista aérea del condominio' },
+  { src: '/site/noche-pergola.jpg', alt: 'Pérgola iluminada por la noche', caption: 'Noche en la pérgola' },
+  { src: '/site/taller-ninos.jpg', alt: 'Taller de pintura para niños', caption: 'Talleres para niños' },
+  { src: '/site/tenis-atardecer.jpg', alt: 'Cancha de tenis del condominio', caption: 'Cancha de tenis' },
+  { src: '/site/baile.jpg', alt: 'Baile y fiesta en el condominio', caption: 'Fiestas y actividades' },
+  { src: '/site/vista-nocturna.jpg', alt: 'Vista nocturna del condominio', caption: 'Vista nocturna' },
+];
+
+const CONTACT = [
+  {
+    title: 'Visítanos',
+    body: (
+      <>
+        <p>
+          Km. 124.6 Panamericana Sur, Distrito de Cerro Azul, Cañete, Lima.
+        </p>
+        <p>
+          <a href="https://goo.gl/maps/WLQ7sQmKPX17JW759" target="_blank" rel="noreferrer">
+            Ver ubicación en Google Maps
+          </a>
+        </p>
+      </>
+    ),
+  },
+  {
+    title: 'Llámanos',
+    body: (
+      <>
+        <p>
+          Administración:{' '}
+          <a href="https://wa.me/51946064644" target="_blank" rel="noreferrer">
+            +51 946 064 644
+          </a>
+        </p>
+        <p>
+          Asistente: <a href="tel:+51981448647">+51 981 448 647</a>
+        </p>
+        <p>
+          Seguridad 24 h (Garita 1): <a href="tel:+51981350646">+51 981 350 646</a>
+        </p>
+      </>
+    ),
+  },
+  {
+    title: 'Escríbenos',
+    body: (
+      <>
+        <p>
+          Correo: <a href="mailto:clubplayahonda@gmail.com">clubplayahonda@gmail.com</a>
+        </p>
+        <p>
+          <a href="https://www.facebook.com/playalahondacondominio/" target="_blank" rel="noreferrer">
+            Facebook
+          </a>
+        </p>
+        <p>
+          <a
+            href="https://www.instagram.com/condominioplayalahondaof"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Instagram
+          </a>
+        </p>
+      </>
+    ),
+  },
 ];
 
 export default function Landing() {
@@ -46,300 +123,197 @@ export default function Landing() {
     <div className="landing">
       <header className="lp-nav">
         <Link to="/" className="lp-brand">
-          <img src="/brand/logo-emblem.png" alt="Emblema de Playa La Honda" />
+          <img src="/site/logo-playa-honda.png" alt="Logo del Condominio Club Playa Honda" />
           <span>
-            <strong>Playa La Honda</strong>
+            <strong>Club Playa Honda</strong>
             <small>Condominio · Cerro Azul</small>
           </span>
         </Link>
         <nav className="lp-links" aria-label="Secciones">
+          <a href="#historia">Historia</a>
           <a href="#servicios">Servicios</a>
-          <a href="#app">App móvil</a>
-          <a href="#administracion">Administración</a>
-          <a href="#preguntas">Preguntas</a>
+          <a href="#galeria">Galería</a>
+          <a href="#contacto">Contacto</a>
         </nav>
         <Link to="/admin/login" className="btn btn-gold">
-          Acceso administración
+          Intranet
         </Link>
       </header>
 
       <main>
-        <section className="lp-hero">
-          <div className="lp-hero-copy">
-            <span className="lp-eyebrow">Condominio Playa La Honda · Km 124.6, Cerro Azul</span>
+        <section className="st-hero" id="inicio">
+          <div className="st-hero-inner">
+            <span className="lp-eyebrow">Condominio privado · Km 124.6 Panamericana Sur</span>
             <h1>
-              Tu comunidad,
+              Un refugio frente al mar,
               <br />
-              <em>más cerca que nunca.</em>
+              <em>a 30 años de su historia.</em>
             </h1>
             <p>
-              La app móvil para residentes y el panel web de administración trabajan juntos para
-              gestionar cuotas, invitados, incidencias y comunicados de forma simple, ordenada y
-              transparente.
+              El Condominio Club Playa Honda es un lugar para descansar, compartir en familia y
+              disfrutar del sonido de las olas y la brisa marina, lejos del bullicio de la ciudad.
             </p>
-            <div className="lp-hero-actions">
-              <a href="#app" className="btn btn-primary btn-lg">
-                Conoce la app
+            <div className="st-hero-actions">
+              <a href="#historia" className="btn btn-gold btn-lg">
+                Conoce el condominio
               </a>
-              <Link to="/admin/login" className="btn btn-outline btn-lg">
-                Ingresar al panel
-              </Link>
+              <a href="#contacto" className="btn btn-light btn-lg">
+                Contáctanos
+              </a>
             </div>
-            <div className="lp-hero-points">
-              <span>✓ Información al día</span>
-              <span>✓ Invitados con QR</span>
-              <span>✓ Atención con seguimiento</span>
+            <div className="st-hero-points">
+              <span>30 años de experiencia</span>
+              <span>Cerro Azul, Cañete</span>
+              <span>Propiedades saneadas en Registros Públicos</span>
             </div>
           </div>
+        </section>
 
-          <div className="lp-hero-visual" aria-hidden="true">
-            <div className="lp-orb lp-orb-one" />
-            <div className="lp-orb lp-orb-two" />
-            <div className="lp-phone">
-              <div className="lp-phone-top">
-                <img src="/brand/logo-emblem.png" alt="" />
-                <div>
-                  <small>Bienvenido</small>
-                  <strong>Residente</strong>
-                </div>
+        <div className="st-pillars">
+          {PILLARS.map((pillar) => (
+            <article className="st-pillar" key={pillar.title}>
+              <span className="st-pillar-badge" aria-hidden="true">
+                {pillar.icon}
+              </span>
+              <div>
+                <strong>{pillar.title}</strong>
+                <p>{pillar.text}</p>
               </div>
-              <div className="lp-phone-card lp-phone-card-main">
-                <small>Próxima cuota</small>
-                <strong>S/ 600.00</strong>
-                <span>Mantenimiento mensual</span>
-              </div>
-              <div className="lp-phone-grid">
-                <div className="lp-phone-tile">
-                  <span>◫</span>
-                  Invitados
-                </div>
-                <div className="lp-phone-tile">
-                  <span>▤</span>
-                  Recibos
-                </div>
-                <div className="lp-phone-tile">
-                  <span>✎</span>
-                  Reclamos
-                </div>
-                <div className="lp-phone-tile">
-                  <span>▣</span>
-                  Noticias
-                </div>
-              </div>
-              <div className="lp-phone-row">
-                <span className="lp-dot" />
-                <div>
-                  <strong>Visita autorizada</strong>
-                  <small>Hoy · 4:00 p. m.</small>
-                </div>
-              </div>
-            </div>
+            </article>
+          ))}
+        </div>
 
-            <div className="lp-float-card lp-float-one">
-              <span className="lp-float-badge">✓</span>
-              <div>
-                <strong>Invitado validado</strong>
-                <small>Código QR verificado en portería</small>
-              </div>
-            </div>
-            <div className="lp-float-card lp-float-two">
-              <span className="lp-float-badge lp-float-gold">!</span>
-              <div>
-                <strong>Reclamo en proceso</strong>
-                <small>Seguimiento visible para el residente</small>
-              </div>
+        <section className="lp-section st-history" id="historia">
+          <div className="st-history-copy">
+            <span className="lp-eyebrow">Nuestra historia</span>
+            <h2>Inicios en los años 90</h2>
+            <p>
+              Playa Honda fue descubierta en los años 90 por un grupo de amigos del Club Germania y
+              del colegio Humboldt, que vieron en esta hermosa playa un lugar ideal para descansar.
+              Con el tiempo, algunos de ellos comenzaron a construir sus casas, facilidades y
+              accesos. Fueron los primeros posesionarios que negociaron de buena fe con la comunidad
+              campesina de Cañete.
+            </p>
+            <p>
+              Son casi 30 años de vida del Condominio Playa Honda, que con carencias y problemas se
+              ha ido formalizando gracias al esfuerzo económico de los propietarios que han hecho
+              posible el desarrollo del condominio.
+            </p>
+            <p>
+              Hoy es un refugio que nos aleja del bullicio de la ciudad para brindarnos paz y
+              tranquilidad, con espacio para el sano esparcimiento y las actividades deportivas y
+              sociales. Un lugar especial donde se puede ver el mar desde distintos ángulos debido
+              al diseño paisajista del condominio.
+            </p>
+          </div>
+          <div className="st-history-media">
+            <img
+              src="/site/atardecer-piscina.jpg"
+              alt="Atardecer frente a la piscina del Condominio Club Playa Honda"
+            />
+            <div className="st-years">
+              <strong>30</strong>
+              <small>Años de experiencia</small>
             </div>
           </div>
         </section>
 
         <section className="lp-section" id="servicios">
           <div className="lp-section-head">
-            <span className="lp-eyebrow">Todo en un solo lugar</span>
-            <h2>Servicios pensados para la vida en comunidad</h2>
+            <span className="lp-eyebrow">Nuestros servicios</span>
+            <h2>Explora nuestros servicios</h2>
             <p>
-              Residentes y administración comparten la misma información, sin papeles ni llamadas
-              innecesarias.
+              Servicios básicos, seguridad e instalaciones para disfrutar el condominio durante todo
+              el año.
             </p>
           </div>
-          <div className="lp-features">
-            {FEATURES.map((feature) => (
-              <article className="lp-feature" key={feature.title}>
+          <div className="st-services">
+            {SERVICES.map((service) => (
+              <article className="st-service" key={service.title}>
                 <span className="lp-feature-icon" aria-hidden="true">
-                  {feature.icon}
+                  {service.icon}
                 </span>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
+                <h3>{service.title}</h3>
+                <p>{service.text}</p>
+                <ul>
+                  {service.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="lp-section lp-split" id="app">
-          <div className="lp-split-copy">
-            <span className="lp-eyebrow">App móvil para residentes</span>
-            <h2>La comunidad en la palma de tu mano</h2>
-            <p>
-              Diseñada para Android, con una interfaz clara y accesible. Cada residente ve solo la
-              información de las propiedades que tiene vinculadas y verificadas.
-            </p>
-            <ol className="lp-steps">
-              <li>
-                <span>1</span>
-                <div>
-                  <strong>Instala la app</strong>
-                  <p>Descarga la aplicación móvil de Playa La Honda en tu teléfono.</p>
-                </div>
-              </li>
-              <li>
-                <span>2</span>
-                <div>
-                  <strong>Regístrate con tus datos</strong>
-                  <p>Ingresa tu DNI, correo y, si lo tienes, el código o partida de tu propiedad.</p>
-                </div>
-              </li>
-              <li>
-                <span>3</span>
-                <div>
-                  <strong>La administración valida tu cuenta</strong>
-                  <p>Cuando tu vínculo queda verificado, accedes a recibos, servicios, invitados y más.</p>
-                </div>
-              </li>
-            </ol>
-          </div>
-          <div className="lp-split-visual">
-            <div className="lp-glass-panel">
-              <img src="/brand/logo-playa-honda.png" alt="Logo de Playa La Honda" />
-              <h3>Playa La Honda Móvil</h3>
-              <p>
-                Recibos · Servicios · Invitados · Reclamos · Observaciones · Recomendaciones ·
-                Incidencias · Noticias
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="lp-section lp-admin" id="administracion">
-          <div className="lp-admin-card">
-            <div className="lp-admin-copy">
-              <span className="lp-eyebrow">Panel web de administración</span>
-              <h2>Herramientas para la administración y seguridad</h2>
-              <p>
-                Un panel privado para el equipo administrativo, personal de atención y seguridad.
-                Cada persona accede según su rol y permisos, y cada acción queda registrada.
-              </p>
-              <ul className="lp-admin-list">
-                {ADMIN_MODULES.map((item) => (
-                  <li key={item}>
-                    <span aria-hidden="true">✓</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <Link to="/admin/login" className="btn btn-gold btn-lg">
-                Ir al panel de administración
-              </Link>
-            </div>
-            <div className="lp-admin-preview" aria-hidden="true">
-              <div className="lp-preview-top">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="lp-preview-body">
-                <div className="lp-preview-side">
-                  <span className="lp-preview-active" />
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <div className="lp-preview-main">
-                  <div className="lp-preview-stats">
-                    <div>
-                      <small>Reclamos</small>
-                      <strong>12</strong>
-                    </div>
-                    <div>
-                      <small>Invitados</small>
-                      <strong>8</strong>
-                    </div>
-                    <div>
-                      <small>Comunicados</small>
-                      <strong>5</strong>
-                    </div>
-                  </div>
-                  <div className="lp-preview-line" />
-                  <div className="lp-preview-line short" />
-                  <div className="lp-preview-line" />
-                  <div className="lp-preview-line short" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="lp-section lp-faq" id="preguntas">
+        <section className="lp-section" id="galeria">
           <div className="lp-section-head">
-            <span className="lp-eyebrow">Preguntas frecuentes</span>
-            <h2>Antes de empezar</h2>
+            <span className="lp-eyebrow">Galería de fotos</span>
+            <h2>Así se vive en Playa Honda</h2>
+            <p>Playas, piscinas, deportes y actividades para toda la familia.</p>
           </div>
-          <div className="lp-faq-grid">
-            <details open>
-              <summary>¿Quién puede usar la app móvil?</summary>
-              <p>
-                Los propietarios y residentes del condominio. La cuenta se crea con una solicitud de
-                registro y la administración valida tu vínculo con la propiedad.
-              </p>
-            </details>
-            <details>
-              <summary>¿Quién puede entrar al panel web?</summary>
-              <p>
-                Solo cuentas con rol administrativo, de atención al residente o seguridad. Los
-                residentes usan la app móvil.
-              </p>
-            </details>
-            <details>
-              <summary>¿Cómo se autoriza una visita?</summary>
-              <p>
-                El residente registra a su invitado en la app y obtiene un código QR. En portería,
-                seguridad escanea o ingresa el código para registrar el ingreso y la salida.
-              </p>
-            </details>
-            <details>
-              <summary>¿Dónde veo mis cuotas y consumos?</summary>
-              <p>
-                En la app móvil, en las secciones de Recibos y Servicios. El panel web permite a la
-                administración consultar la información de todas las propiedades.
-              </p>
-            </details>
+          <div className="st-gallery">
+            {GALLERY.map((photo) => (
+              <figure key={photo.src} className={photo.wide ? 'wide' : undefined}>
+                <img src={photo.src} alt={photo.alt} loading="lazy" />
+                <figcaption>{photo.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-section" id="contacto">
+          <div className="lp-section-head">
+            <span className="lp-eyebrow">Contáctanos</span>
+            <h2>Encuéntranos en Cerro Azul</h2>
+            <p>
+              Nos es grato poner a disposición de nuestros asociados este portal del condominio.
+              Déjanos tus inquietudes y te responderemos a la brevedad posible.
+            </p>
+          </div>
+          <div className="st-contact-grid">
+            {CONTACT.map((card) => (
+              <article className="st-contact-card" key={card.title}>
+                <h3>{card.title}</h3>
+                {card.body}
+              </article>
+            ))}
           </div>
         </section>
 
         <section className="lp-cta">
           <div>
-            <h2>¿Listo para estar al día con tu comunidad?</h2>
-            <p>Descarga la app móvil o ingresa al panel si formas parte del equipo administrativo.</p>
+            <h2>¿Eres residente o propietario?</h2>
+            <p>
+              Ingresa a la intranet del condominio para revisar recibos, autorizar invitados,
+              registrar reclamos y leer los comunicados. La administración y seguridad gestionan el
+              día a día desde el panel web.
+            </p>
           </div>
           <div className="lp-cta-actions">
-            <a href="#app" className="btn btn-gold btn-lg">
-              Ver la app móvil
-            </a>
-            <Link to="/admin/login" className="btn btn-light btn-lg">
-              Acceso administración
+            <Link to="/admin/login" className="btn btn-gold btn-lg">
+              Ingresar a la intranet
             </Link>
+            <a
+              href="https://wa.me/51946064644"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-light btn-lg"
+            >
+              Escríbenos por WhatsApp
+            </a>
           </div>
         </section>
       </main>
 
       <footer className="lp-footer">
         <div className="lp-footer-brand">
-          <img src="/brand/logo-emblem.png" alt="Playa La Honda" />
+          <img src="/site/logo-playa-honda.png" alt="Condominio Club Playa Honda" />
           <div>
-            <strong>Condominio Playa La Honda</strong>
-            <span>Cerro Azul, Km 124.6 · Lima, Perú</span>
+            <strong>Condominio Club Playa Honda</strong>
+            <span>Km. 124.6 Panamericana Sur, Cerro Azul, Cañete · Lima, Perú</span>
           </div>
         </div>
-        <p>© {new Date().getFullYear()} Playa La Honda. Todos los derechos reservados.</p>
+        <p>© {new Date().getFullYear()} Condominio Club Playa Honda. Todos los derechos reservados.</p>
       </footer>
     </div>
   );
