@@ -1,3 +1,0 @@
-# Cloudflare Pages: todas las rutas de React (BrowserRouter) se sirven con index.html.
-# Solo aplica a rutas sin archivo estático; los assets de /assets se sirven directo.
-/*    /index.html   200

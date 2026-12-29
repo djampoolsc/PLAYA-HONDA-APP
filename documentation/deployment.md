@@ -70,10 +70,13 @@ Adecuada para pruebas y demostraciones sin costo.
   `wevjwbte_playahon_data`. La API se conecta con `DB_SSL=true`.
   - Aiven MySQL gratuito se retiró el 21 de diciembre de 2026.
   - TiDB no es MySQL exacto: hay que probar las consultas a la base original.
-- Web y app móvil: `public/_redirects` y `wrangler.jsonc` en cada frontend
-  publican las rutas de React en Cloudflare (Pages o Workers Builds).
+- Web y app móvil: `wrangler.jsonc` en cada frontend publica las rutas de React
+  en Cloudflare (Pages o Workers Builds).
   Build: `npm run build`; comando de deploy: `npx wrangler deploy`;
   carpeta de salida: `dist`.
+  - `wrangler.jsonc` declara `assets` y `not_found_handling:
+    "single-page-application"`. Con eso las rutas de React se sirven con
+    `index.html` sin archivo `_redirects`.
   - `wrangler.jsonc` evita que Wrangler configure el proyecto solo y agregue
     dependencias (como `@cloudflare/vite-plugin`). Esa configuración automática
     falla con `undici` en Node 22.12.0.

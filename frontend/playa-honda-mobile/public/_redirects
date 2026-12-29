@@ -1,3 +1,0 @@
-# Cloudflare Pages: la app Ionic usa rutas del navegador (/login, /visitors, ...).
-# Todas las rutas sin archivo estático se sirven con index.html.
-/*    /index.html   200
