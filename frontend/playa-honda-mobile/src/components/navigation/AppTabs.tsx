@@ -1,6 +1,6 @@
 import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
 import { gridOutline, homeOutline, personOutline, qrCodeOutline } from 'ionicons/icons';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
@@ -32,6 +32,14 @@ const Surveys = lazy(() => import('../../pages/surveys/Surveys'));
 const Payments = lazy(() => import('../../pages/payments/Payments'));
 
 /**
+ * IonTabs exige que IonRouterOutlet y IonTabBar sean hijos directos.
+ * Por eso el Suspense de las páginas lazy va dentro de cada Route, no alrededor del outlet.
+ */
+function page(element: ReactNode): ReactNode {
+  return <Suspense fallback={null}>{element}</Suspense>;
+}
+
+/**
  * Navegación principal de la aplicación.
  * El personal de lecturas (STAFF) solo ve el escáner de medidores y su perfil.
  * Los propietarios y demás roles ven los módulos normales, sin el registro de lecturas.
@@ -46,15 +54,13 @@ const AppTabs: React.FC = () => {
   if (staffMode) {
     return (
       <IonTabs>
-        <Suspense fallback={null}>
         <IonRouterOutlet>
           <Route index element={<Navigate to="/services/reading" replace />} />
-          <Route path="services/reading" element={<ReadingScan />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="help" element={<Help />} />
+          <Route path="services/reading" element={page(<ReadingScan />)} />
+          <Route path="profile" element={page(<Profile />)} />
+          <Route path="help" element={page(<Help />)} />
           <Route path="*" element={<Navigate to="/services/reading" replace />} />
         </IonRouterOutlet>
-        </Suspense>
 
         <IonTabBar slot="bottom" className="ph-tab-bar">
           <IonTabButton tab="reading" href="/services/reading" className="ph-tab-button">
@@ -72,43 +78,41 @@ const AppTabs: React.FC = () => {
 
   return (
     <IonTabs>
-      <Suspense fallback={null}>
       <IonRouterOutlet>
         <Route index element={<Navigate to="/home" replace />} />
 
         {/* Pestañas principales */}
-        <Route path="home" element={<Dashboard />} />
-        <Route path="services" element={<Services />} />
+        <Route path="home" element={page(<Dashboard />)} />
+        <Route path="services" element={page(<Services />)} />
         <Route
           path="services/reading"
-          element={allowReading ? <ReadingScan /> : <Navigate to="/home" replace />}
+          element={allowReading ? page(<ReadingScan />) : <Navigate to="/home" replace />}
         />
-        <Route path="profile" element={<Profile />} />
-        <Route path="help" element={<Help />} />
+        <Route path="profile" element={page(<Profile />)} />
+        <Route path="help" element={page(<Help />)} />
 
         {/* Subpantallas y módulos */}
-        <Route path="property" element={<Property />} />
-        <Route path="news" element={<News />} />
-        <Route path="news/:id" element={<NewsDetail />} />
-        <Route path="receipts" element={<Receipts />} />
-        <Route path="receipts/:id" element={<ReceiptDetail />} />
-        <Route path="visitors" element={<Visitors />} />
-        <Route path="visitors/register" element={<VisitorRegister />} />
-        <Route path="reservations" element={<Reservations />} />
-        <Route path="surveys" element={<Surveys />} />
-        <Route path="payments" element={<Payments />} />
-        <Route path="complaints" element={<Complaints />} />
-        <Route path="complaints/new" element={<ComplaintRegister />} />
-        <Route path="observations" element={<Observations />} />
-        <Route path="observations/new" element={<ObservationRegister />} />
-        <Route path="suggestions" element={<Suggestions />} />
-        <Route path="suggestions/new" element={<SuggestionRegister />} />
-        <Route path="incidents" element={<Incidents />} />
-        <Route path="incidents/new" element={<IncidentRegister />} />
+        <Route path="property" element={page(<Property />)} />
+        <Route path="news" element={page(<News />)} />
+        <Route path="news/:id" element={page(<NewsDetail />)} />
+        <Route path="receipts" element={page(<Receipts />)} />
+        <Route path="receipts/:id" element={page(<ReceiptDetail />)} />
+        <Route path="visitors" element={page(<Visitors />)} />
+        <Route path="visitors/register" element={page(<VisitorRegister />)} />
+        <Route path="reservations" element={page(<Reservations />)} />
+        <Route path="surveys" element={page(<Surveys />)} />
+        <Route path="payments" element={page(<Payments />)} />
+        <Route path="complaints" element={page(<Complaints />)} />
+        <Route path="complaints/new" element={page(<ComplaintRegister />)} />
+        <Route path="observations" element={page(<Observations />)} />
+        <Route path="observations/new" element={page(<ObservationRegister />)} />
+        <Route path="suggestions" element={page(<Suggestions />)} />
+        <Route path="suggestions/new" element={page(<SuggestionRegister />)} />
+        <Route path="incidents" element={page(<Incidents />)} />
+        <Route path="incidents/new" element={page(<IncidentRegister />)} />
 
         <Route path="*" element={<Navigate to="/home" replace />} />
       </IonRouterOutlet>
-      </Suspense>
 
       <IonTabBar slot="bottom" className="ph-tab-bar">
         <IonTabButton tab="services" href="/services" className="ph-tab-button">

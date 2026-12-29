@@ -36,7 +36,7 @@ services:
 
       # Orígenes CORS: URLs de Cloudflare Pages (web y móvil) y orígenes de Capacitor.
       # Sepáralos con coma, sin espacios. Ejemplo:
-      # https://playa-honda-app.sanchezcoronadodeivy5.workers.dev,capacitor://localhost,http://localhost,https://localhost
+      # https://playa-honda-app.sanchezcoronadodeivy5.workers.dev,https://playa-honda-mobil.sanchezcoronadodeivy5.workers.dev,capacitor://localhost,http://localhost,https://localhost
       - key: CORS_ORIGINS
         sync: false
 

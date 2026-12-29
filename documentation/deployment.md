@@ -81,7 +81,7 @@ Adecuada para pruebas y demostraciones sin costo.
     dependencias (como `@cloudflare/vite-plugin`). Esa configuración automática
     falla con `undici` en Node 22.12.0.
   - El campo `name` de `wrangler.jsonc` debe coincidir con el nombre del Worker
-    en Cloudflare. Web: `playa-honda-app`. Móvil: `playa-honda-mobile`.
+    en Cloudflare. Web: `playa-honda-app`. Móvil: `playa-honda-mobil`.
 - Variables de los frontends: ver `.env.production.example` en cada uno
   (`VITE_API_MODE=http` en móvil y `VITE_API_BASE_URL` con la URL de Render).
 - Migraciones y semillas: el plan gratuito de Render no tiene consola ni comandos
