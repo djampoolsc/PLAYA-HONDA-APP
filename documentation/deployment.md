@@ -70,8 +70,15 @@ Adecuada para pruebas y demostraciones sin costo.
   `wevjwbte_playahon_data`. La API se conecta con `DB_SSL=true`.
   - Aiven MySQL gratuito se retiró el 21 de diciembre de 2026.
   - TiDB no es MySQL exacto: hay que probar las consultas a la base original.
-- Web y app móvil: `public/_redirects` en cada frontend publica las rutas de React
-  en Cloudflare Pages. Build: `npm run build`; carpeta de salida: `dist`.
+- Web y app móvil: `public/_redirects` y `wrangler.jsonc` en cada frontend
+  publican las rutas de React en Cloudflare (Pages o Workers Builds).
+  Build: `npm run build`; comando de deploy: `npx wrangler deploy`;
+  carpeta de salida: `dist`.
+  - `wrangler.jsonc` evita que Wrangler configure el proyecto solo y agregue
+    dependencias (como `@cloudflare/vite-plugin`). Esa configuración automática
+    falla con `undici` en Node 22.12.0.
+  - El campo `name` de `wrangler.jsonc` debe coincidir con el nombre del Worker
+    en Cloudflare. Web: `playa-honda-app`. Móvil: `playa-honda-mobile`.
 - Variables de los frontends: ver `.env.production.example` en cada uno
   (`VITE_API_MODE=http` en móvil y `VITE_API_BASE_URL` con la URL de Render).
 - Migraciones y semillas: el plan gratuito de Render no tiene consola ni comandos
