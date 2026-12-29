@@ -26,7 +26,10 @@ Todas las respuestas usan `{ success, message, data }`. Los errores usan `{ succ
 - `GET /properties`, `GET /properties/:id`, `GET /properties/:id/owners`
 - `GET /properties/links`, `POST /properties/links`, `DELETE /properties/links/:id`
 - `GET /receipts`, `GET /receipts/:id`
-- `GET /services/water`, `GET /services/electricity`
+- `GET /services/water`, `GET /services/electricity` (historial de la base original unido con las lecturas registradas en la app)
+- `POST /services/readings` (permiso `services.record`; registro de luz y agua por QR de propiedad)
+- `GET /services/readings` (permiso `services.manage`; listado unido del historial original en solo lectura y las lecturas de la app, con `source`: `original` | `app`), `GET /services/readings/property/:propertyCode` (permiso `services.record`)
+- `GET /services/readings/:id`, `PATCH /services/readings/:id`, `DELETE /services/readings/:id` (permiso `services.manage`; CRUD de lecturas registradas en la app desde la web de administración)
 
 ## Invitados
 

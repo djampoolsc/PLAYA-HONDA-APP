@@ -25,6 +25,7 @@ import { APP_ENTITIES } from './entities/index.js';
           username: db.username,
           password: db.password,
           database: db.database,
+          ssl: db.ssl,
           autoLoadEntities: false,
           entities: [...APP_ENTITIES],
           synchronize: false,

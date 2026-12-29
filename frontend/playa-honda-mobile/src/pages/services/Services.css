@@ -4,6 +4,12 @@
   margin-bottom: 14px;
 }
 
+/* ---- Botón de registro de lecturas ---------------------------------------- */
+
+.ph-services-record-button {
+  margin-bottom: 14px;
+}
+
 /* ---- Iconos del selector Agua / Electricidad ------------------------------ */
 
 .ph-segment-button--water.ph-segment-button--active ion-icon {

@@ -27,6 +27,7 @@ import PhotoPicker from '../../components/forms/PhotoPicker';
 import PageHeader from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import { suggestionsService } from '../../services/api/suggestions.service';
+import { API_CONFIG } from '../../services/api/client';
 import type { Suggestion, SuggestionCategory } from '../../types/suggestion';
 import { formatLongDateSentence, getTodayKey } from '../../utils/format';
 import { SUGGESTION_CATEGORY_META, SUGGESTION_CATEGORY_ORDER } from '../../utils/suggestions';
@@ -149,13 +150,13 @@ const SuggestionRegister: React.FC = () => {
       <PageHeader title="Nueva recomendación" defaultHref="/suggestions" />
       <IonContent>
         <div className="ph-container">
-          <div className="ph-alert ph-alert--info ph-form-demo" role="note">
+          {API_CONFIG.mode === 'mock' && (<div className="ph-alert ph-alert--info ph-form-demo" role="note">
             <IonIcon icon={informationCircleOutline} aria-hidden="true" />
             <span>
               <strong>Modo demostración.</strong> La recomendación y su imagen se guardan solo en este dispositivo y no
               se envían a administración.
             </span>
-          </div>
+          </div>)}
 
           <div className="ph-card ph-form-card">
             {errors.form && (
@@ -268,13 +269,13 @@ const SuggestionRegister: React.FC = () => {
 
                 <div className="ph-success-code">{createdSuggestion.code}</div>
 
-                <div className="ph-alert ph-alert--info">
+                {API_CONFIG.mode === 'mock' && <div className="ph-alert ph-alert--info">
                   <IonIcon icon={informationCircleOutline} aria-hidden="true" />
                   <span>
                     Modo demostración: la recomendación se guarda solo en este dispositivo y no se envía a
                     administración.
                   </span>
-                </div>
+                </div>}
 
                 <div className="ph-modal-actions">
                   <IonButton type="button" expand="block" onClick={handleGoToSuggestions}>

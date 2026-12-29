@@ -28,6 +28,7 @@ import PhotoPicker from '../../components/forms/PhotoPicker';
 import PageHeader from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import { observationsService } from '../../services/api/observations.service';
+import { API_CONFIG } from '../../services/api/client';
 import type { Observation, ObservationCategory } from '../../types/observation';
 import { formatLongDateSentence, getTodayKey } from '../../utils/format';
 import { OBSERVATION_CATEGORY_META, OBSERVATION_CATEGORY_ORDER } from '../../utils/observations';
@@ -166,13 +167,13 @@ const ObservationRegister: React.FC = () => {
       <PageHeader title="Nueva observación" defaultHref="/observations" />
       <IonContent>
         <div className="ph-container">
-          <div className="ph-alert ph-alert--info ph-form-demo" role="note">
+          {API_CONFIG.mode === 'mock' && (<div className="ph-alert ph-alert--info ph-form-demo" role="note">
             <IonIcon icon={informationCircleOutline} aria-hidden="true" />
             <span>
               <strong>Modo demostración.</strong> La observación y sus fotografías se guardan solo en este dispositivo y
               no se envían a administración.
             </span>
-          </div>
+          </div>)}
 
           <div className="ph-card ph-form-card">
             {errors.form && (
@@ -302,12 +303,12 @@ const ObservationRegister: React.FC = () => {
 
                 <div className="ph-success-code">{createdObservation.code}</div>
 
-                <div className="ph-alert ph-alert--info">
+                {API_CONFIG.mode === 'mock' && <div className="ph-alert ph-alert--info">
                   <IonIcon icon={informationCircleOutline} aria-hidden="true" />
                   <span>
                     Modo demostración: la observación se guarda solo en este dispositivo y no se envía a administración.
                   </span>
-                </div>
+                </div>}
 
                 <div className="ph-modal-actions">
                   <IonButton type="button" expand="block" onClick={handleGoToObservations}>

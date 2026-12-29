@@ -1,74 +1,103 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
 
 import { authService } from '../services/api/auth.service';
-import { SESSION_STORAGE_KEY } from '../services/api/client';
+import { notificationsService } from '../services/api/notifications.service';
+import {
+  persistStoredSession,
+  readStoredSession,
+} from '../services/api/session-storage';
 import type { AuthSession, LoginCredentials, RegisterPayload } from '../types/auth';
 
 import { AuthContext } from './authContext';
 import type { AuthContextValue } from './authContext';
 
-function readStoredSession(): AuthSession | null {
-  try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-    const parsed = JSON.parse(raw) as Partial<AuthSession>;
-    if (!parsed.token || !parsed.user) {
-      return null;
-    }
-    return { token: parsed.token, user: parsed.user };
-  } catch {
-    return null;
-  }
-}
-
-function persistSession(session: AuthSession | null): void {
-  try {
-    if (session) {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-    } else {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-    }
-  } catch {
-    // El almacenamiento local puede no estar disponible en algunos entornos.
-  }
-}
-
 interface AuthProviderProps {
   children: ReactNode;
 }
 
+async function setupPushNotifications(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
+  try {
+    const permission = await PushNotifications.requestPermissions();
+    if (permission.receive !== 'granted') {
+      return;
+    }
+    await PushNotifications.removeAllListeners();
+    await PushNotifications.addListener('registration', async ({ value }) => {
+      const info = await App.getInfo();
+      await notificationsService.registerDevice(value, info.version);
+    });
+    await PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
+      const link = notification.data?.link;
+      if (typeof link === 'string' && link.startsWith('/')) {
+        window.location.href = link;
+      }
+    });
+    await PushNotifications.register();
+  } catch (error) {
+    console.error('No se pudo configurar notificaciones push.', error);
+  }
+}
+
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [session, setSession] = useState<AuthSession | null>(() => readStoredSession());
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    readStoredSession()
+      .then((stored) => {
+        if (active) setSession(stored);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (session) {
+      void setupPushNotifications();
+    }
+  }, [session]);
 
   const login = useCallback(async (credentials: LoginCredentials) => {
     const nextSession = await authService.login(credentials);
-    persistSession(nextSession);
+    await persistStoredSession(nextSession);
     setSession(nextSession);
+    await setupPushNotifications();
   }, []);
 
   const register = useCallback(async (payload: RegisterPayload) => {
-    const nextSession = await authService.register(payload);
-    persistSession(nextSession);
-    setSession(nextSession);
+    await authService.register(payload);
   }, []);
 
-  const logout = useCallback(() => {
-    persistSession(null);
+  const logout = useCallback(async () => {
+    if (session?.refreshToken) {
+      await authService.logout(session.refreshToken);
+    }
+    await persistStoredSession(null);
     setSession(null);
-  }, []);
+  }, [session]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user: session?.user ?? null,
       isAuthenticated: session !== null,
+      loading,
       login,
       register,
       logout,
     }),
-    [session, login, register, logout],
+    [session, loading, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

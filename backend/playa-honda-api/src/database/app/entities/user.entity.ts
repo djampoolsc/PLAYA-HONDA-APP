@@ -54,6 +54,15 @@ export class User {
   @Column({ name: 'last_login_at', type: 'datetime', nullable: true })
   lastLoginAt!: Date | null;
 
+  @Column({ name: 'mfa_enabled', type: 'tinyint', default: false })
+  mfaEnabled!: boolean;
+
+  @Column({ name: 'mfa_secret_encrypted', type: 'text', nullable: true })
+  mfaSecretEncrypted!: string | null;
+
+  @Column({ name: 'mfa_recovery_codes_hash', type: 'json', nullable: true })
+  mfaRecoveryCodesHash!: string[] | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

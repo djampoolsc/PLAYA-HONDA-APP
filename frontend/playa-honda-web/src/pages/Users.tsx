@@ -14,6 +14,7 @@ import {
 } from '../components/ui';
 import { apiRequest, type Paginated } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useConfirm } from '../components/ConfirmProvider';
 import { formatDate, formatDateTime, labelRole } from '../lib/format';
 import type { RoleItem, UserItem } from '../lib/types';
 
@@ -25,6 +26,7 @@ const STATUS_OPTIONS = [
 ];
 
 export default function Users() {
+  const confirm = useConfirm();
   const { user: currentUser, hasPermission } = useAuth();
   const canManageStatus = hasPermission('users.manage');
   const canChangeRole = hasPermission('roles.manage');
@@ -87,8 +89,12 @@ export default function Users() {
     };
     const targetName = `${target.firstName} ${target.lastName}`;
     if (
-      nextStatus !== 'ACTIVE' &&
-      !window.confirm(`¿Seguro que deseas ${labels[nextStatus]} a ${targetName}?`)
+      !(await confirm({
+        title: `Cambiar estado de ${targetName}`,
+        message: `¿Seguro que deseas ${labels[nextStatus]} a ${targetName}?`,
+        confirmLabel: labels[nextStatus],
+        danger: nextStatus !== 'ACTIVE',
+      }))
     ) {
       return;
     }

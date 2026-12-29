@@ -12,6 +12,7 @@ import {
   errorText,
   useDebounced,
 } from '../components/ui';
+import { useConfirm } from '../components/ConfirmProvider';
 import { apiRequest, type Paginated } from '../lib/api';
 import { formatDate, labelStatus } from '../lib/format';
 import type { PropertyLinkItem, PropertySummary, UserItem } from '../lib/types';
@@ -19,6 +20,7 @@ import type { PropertyLinkItem, PropertySummary, UserItem } from '../lib/types';
 const STATUS_OPTIONS = ['PENDING', 'VERIFIED', 'REJECTED', 'REVOKED'];
 
 export default function Links() {
+  const confirm = useConfirm();
   const [status, setStatus] = useState('');
   const [propertyCode, setPropertyCode] = useState('');
   const debouncedCode = useDebounced(propertyCode);
@@ -126,9 +128,12 @@ export default function Links() {
     }
     if (
       manualOverride &&
-      !window.confirm(
-        'El vínculo manual omite la verificación del DNI en la intranet. ¿Deseas continuar?',
-      )
+      !(await confirm({
+        title: 'Vínculo manual',
+        message: 'El vínculo manual omite la verificación del DNI en la intranet. ¿Deseas continuar?',
+        confirmLabel: 'Crear vínculo',
+        danger: true,
+      }))
     ) {
       return;
     }
@@ -154,7 +159,16 @@ export default function Links() {
 
   const revoke = async (link: PropertyLinkItem) => {
     const name = `${link.user.firstName} ${link.user.lastName}`;
-    if (!window.confirm(`¿Revocar el vínculo de ${name} con la propiedad ${link.propertyCode}?`)) return;
+    if (
+      !(await confirm({
+        title: 'Revocar vínculo',
+        message: `¿Revocar el vínculo de ${name} con la propiedad ${link.propertyCode}?`,
+        confirmLabel: 'Revocar',
+        danger: true,
+      }))
+    ) {
+      return;
+    }
     setNotice(null);
     setError(null);
     setBusyId(link.id);

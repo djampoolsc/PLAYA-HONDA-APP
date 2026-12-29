@@ -21,6 +21,7 @@ import {
   searchOutline,
 } from 'ionicons/icons';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import Avatar from '../../components/common/Avatar';
 import DemoQr from '../../components/common/DemoQr';
@@ -58,6 +59,7 @@ function getStatusCounts(visitors: Visitor[]): Record<VisitorStatusFilter, numbe
 }
 
 const VisitorsContent: React.FC = () => {
+  const navigate = useNavigate();
   const [visitors, setVisitors] = useState<Visitor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -409,6 +411,19 @@ const VisitorsContent: React.FC = () => {
                     <span>{detailVisitor.notes}</span>
                   </div>
                 )}
+
+                <IonButton
+                  type="button"
+                  expand="block"
+                  fill="outline"
+                  onClick={() =>
+                    navigate('/visitors/register', {
+                      state: { repeat: detailVisitor },
+                    })
+                  }
+                >
+                  Registrar nuevamente
+                </IonButton>
 
                 <div className="ph-modal-actions">
                   <IonButton type="button" expand="block" fill="outline" onClick={() => setDetailOpen(false)}>

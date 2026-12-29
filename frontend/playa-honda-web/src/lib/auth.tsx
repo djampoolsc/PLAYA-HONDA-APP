@@ -22,7 +22,7 @@ import {
 interface AuthContextValue {
   user: SessionUser | null;
   loading: boolean;
-  login: (identifier: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string, otp?: string) => Promise<void>;
   logout: () => Promise<void>;
   hasPermission: (...codes: string[]) => boolean;
 }
@@ -73,10 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('ph:session-expired', onExpired);
   }, []);
 
-  const login = useCallback(async (identifier: string, password: string) => {
+  const login = useCallback(async (identifier: string, password: string, otp?: string) => {
     const data = await apiRequest<LoginResponse>('/auth/login', {
       method: 'POST',
-      body: { identifier, password },
+      body: { identifier, password, ...(otp ? { otp } : {}) },
       auth: false,
     });
 

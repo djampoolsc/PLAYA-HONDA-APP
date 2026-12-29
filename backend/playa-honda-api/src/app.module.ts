@@ -31,7 +31,10 @@ import { NewsModule } from './modules/news/news.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ObservationsModule } from './modules/observations/observations.module.js';
 import { SuggestionsModule } from './modules/suggestions/suggestions.module.js';
+import { SurveysModule } from './modules/surveys/surveys.module.js';
 import { PropertiesModule } from './modules/properties/properties.module.js';
+import { PaymentsModule } from './modules/payments/payments.module.js';
+import { ReservationsModule } from './modules/reservations/reservations.module.js';
 import { ReceiptsModule } from './modules/receipts/receipts.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
@@ -63,13 +66,16 @@ import { VisitorsModule } from './modules/visitors/visitors.module.js';
     AuthModule,
     UsersModule,
     PropertiesModule,
+    PaymentsModule,
     ReceiptsModule,
     ServicesModule,
     VisitorsModule,
+    ReservationsModule,
     NewsModule,
     ComplaintsModule,
     ObservationsModule,
     SuggestionsModule,
+    SurveysModule,
     IncidentsModule,
     UploadsModule,
     NotificationsModule,

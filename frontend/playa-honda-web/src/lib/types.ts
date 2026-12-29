@@ -212,6 +212,23 @@ export interface ReceiptItem {
   paidAmount: number | null;
 }
 
+export interface ServiceReadingItem {
+  id: string;
+  source: 'app' | 'original';
+  readingId: number | null;
+  propertyCode: string;
+  readingDate: string;
+  electricityReading: number | null;
+  waterReading: number | null;
+  electricityConsumption: number | null;
+  waterConsumption: number | null;
+  notes: string | null;
+  recordedByUserId: number | null;
+  recordedBy: BasicUser | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
 export interface AuditLogItem {
   id: number;
   userId: number | null;

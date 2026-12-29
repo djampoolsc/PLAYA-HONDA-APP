@@ -29,6 +29,7 @@ import PhotoPicker from '../../components/forms/PhotoPicker';
 import PageHeader from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import { incidentsService } from '../../services/api/incidents.service';
+import { API_CONFIG } from '../../services/api/client';
 import type { Incident, IncidentPriority, IncidentType } from '../../types/incident';
 import { formatLongDateSentence, getTodayKey } from '../../utils/format';
 import {
@@ -193,13 +194,13 @@ const IncidentRegister: React.FC = () => {
       <PageHeader title="Nueva incidencia" defaultHref="/incidents" />
       <IonContent>
         <div className="ph-container">
-          <div className="ph-alert ph-alert--info ph-form-demo" role="note">
+          {API_CONFIG.mode === 'mock' && (<div className="ph-alert ph-alert--info ph-form-demo" role="note">
             <IonIcon icon={informationCircleOutline} aria-hidden="true" />
             <span>
               <strong>Modo demostración.</strong> La incidencia y sus evidencias se guardan solo en este dispositivo y
               no se envían a administración.
             </span>
-          </div>
+          </div>)}
 
           <div className="ph-card ph-form-card">
             {errors.form && (
@@ -376,12 +377,12 @@ const IncidentRegister: React.FC = () => {
 
                 <div className="ph-success-code">{createdIncident.code}</div>
 
-                <div className="ph-alert ph-alert--info">
+                {API_CONFIG.mode === 'mock' && <div className="ph-alert ph-alert--info">
                   <IonIcon icon={informationCircleOutline} aria-hidden="true" />
                   <span>
                     Modo demostración: la incidencia se guarda solo en este dispositivo y no se envía a administración.
                   </span>
-                </div>
+                </div>}
 
                 <div className="ph-modal-actions">
                   <IonButton type="button" expand="block" onClick={handleGoToIncidents}>

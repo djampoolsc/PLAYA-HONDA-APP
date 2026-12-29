@@ -1,4 +1,13 @@
-import { IonButton, IonCheckbox, IonIcon, IonInput, IonModal, IonSpinner, useIonToast } from '@ionic/react';
+import {
+  IonButton,
+  IonCheckbox,
+  IonIcon,
+  IonInput,
+  IonModal,
+  IonSpinner,
+  useIonRouter,
+  useIonToast,
+} from '@ionic/react';
 import {
   alertCircleOutline,
   businessOutline,
@@ -52,6 +61,7 @@ const PASSWORD_HINT = 'Mínimo 8 caracteres, con al menos una letra y un número
 const Register: React.FC = () => {
   const { register } = useAuth();
   const [presentToast] = useIonToast();
+  const router = useIonRouter();
 
   const [values, setValues] = useState<RegisterFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<RegisterErrors>({});
@@ -151,13 +161,14 @@ const Register: React.FC = () => {
         phone: values.phone.trim(),
         password: values.password,
       });
-      // La sesión simulada se activa y la ruta protegida redirige a /home.
+      // La cuenta permanece pendiente hasta que administración la aprueba.
       await presentToast({
-        message: 'Cuenta creada. Te damos la bienvenida a Playa La Honda.',
+        message: 'Solicitud enviada. Debe ser aprobada por administración.',
         duration: 2600,
         position: 'top',
         cssClass: 'ph-toast',
       });
+      router.navigateRoot('/login');
     } catch (error) {
       setErrors({
         form: error instanceof Error ? error.message : 'No se pudo crear la cuenta. Inténtalo de nuevo.',

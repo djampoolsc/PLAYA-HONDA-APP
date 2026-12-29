@@ -35,6 +35,7 @@ describe('validateEnvironment', () => {
       THROTTLE_LIMIT: '25',
       SWAGGER_ENABLED: 'false',
       FIREBASE_ENABLED: 'false',
+      DB_SSL: 'true',
       JWT_ACCESS_TTL_SECONDS: '600',
       JWT_REFRESH_TTL_DAYS: '7',
     });
@@ -43,6 +44,7 @@ describe('validateEnvironment', () => {
     expect(env.THROTTLE_LIMIT).toBe(25);
     expect(env.SWAGGER_ENABLED).toBe(false);
     expect(env.FIREBASE_ENABLED).toBe(false);
+    expect(env.DB_SSL).toBe(true);
     expect(env.JWT_ACCESS_TTL_SECONDS).toBe(600);
     expect(env.JWT_REFRESH_TTL_DAYS).toBe(7);
   });
@@ -73,5 +75,22 @@ describe('validateEnvironment', () => {
     expect(() => validateEnvironment({ ...baseEnv, FIREBASE_ENABLED: 'true' })).toThrow(
       /FIREBASE_PROJECT_ID/,
     );
+  });
+
+  it('permite una cuenta de servicio Firebase en Base64', () => {
+    const serviceAccount = Buffer.from(
+      JSON.stringify({
+        project_id: 'plh-mobil',
+        client_email: 'firebase-adminsdk@example.test',
+        private_key: '-----BEGIN PRIVATE KEY-----\\ntest\\n-----END PRIVATE KEY-----',
+      }),
+    ).toString('base64');
+    const env = validateEnvironment({
+      ...baseEnv,
+      FIREBASE_ENABLED: 'true',
+      FIREBASE_SERVICE_ACCOUNT_JSON_BASE64: serviceAccount,
+    });
+    expect(env.FIREBASE_ENABLED).toBe(true);
+    expect(env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64).toBe(serviceAccount);
   });
 });

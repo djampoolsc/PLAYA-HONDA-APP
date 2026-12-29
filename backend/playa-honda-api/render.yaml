@@ -1,0 +1,107 @@
+# Blueprint de Render para la API (plan gratuito).
+# Uso: New > Blueprint en Render, elige el repositorio y aplica este archivo.
+# Las variables con "sync: false" se piden al crear el servicio; no se guardan en git.
+# Base de datos recomendada: TiDB Cloud Starter (MySQL compatible, puerto 4000, TLS obligatorio).
+services:
+  - type: web
+    name: playa-honda-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend/playa-honda-api
+    # NODE_ENV=production hace que "npm ci" omita devDependencies, por eso --include=dev.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node dist/main
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.12.0
+
+      # Render asigna PORT automáticamente. El servidor debe escuchar en todas las interfaces.
+      - key: HOST
+        value: 0.0.0.0
+      # Render está detrás de un proxy HTTPS: confiar en un salto para obtener la IP real.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: THROTTLE_TTL_MS
+        value: "60000"
+      - key: THROTTLE_LIMIT
+        value: "100"
+
+      # Orígenes CORS: URLs de Cloudflare Pages (web y móvil) y orígenes de Capacitor.
+      # Sepáralos con coma, sin espacios. Ejemplo:
+      # https://playa-honda-web.pages.dev,https://playa-honda-mobile.pages.dev,capacitor://localhost,http://localhost,https://localhost
+      - key: CORS_ORIGINS
+        sync: false
+
+      # Base de la aplicación (lectura y escritura). Pon aquí el host de tu clúster de TiDB Cloud.
+      - key: DB_APP_HOST
+        sync: false
+      - key: DB_APP_PORT
+        value: "4000"
+      - key: DB_APP_USER
+        sync: false
+      - key: DB_APP_PASSWORD
+        sync: false
+      - key: DB_APP_NAME
+        value: playa_honda_app
+
+      # Base original (copia de solo lectura importada en el mismo clúster de TiDB Cloud).
+      - key: DB_ORIGINAL_HOST
+        sync: false
+      - key: DB_ORIGINAL_PORT
+        value: "4000"
+      - key: DB_ORIGINAL_USER
+        sync: false
+      - key: DB_ORIGINAL_PASSWORD
+        sync: false
+      - key: DB_ORIGINAL_NAME
+        value: wevjwbte_playahon_data
+
+      # TiDB Cloud exige TLS.
+      - key: DB_SSL
+        value: "true"
+
+      # Mantener el pool bajo: TiDB Cloud Starter tiene cupo mensual y Render tiene poca memoria.
+      - key: DB_CONNECTION_LIMIT
+        value: "5"
+      - key: DB_RETRY_ATTEMPTS
+        value: "3"
+      - key: DB_RETRY_DELAY_MS
+        value: "1000"
+
+      # Firebase es opcional.
+      - key: FIREBASE_ENABLED
+        value: "false"
+
+      # El disco de Render es temporal: los archivos subidos se pierden al reiniciar.
+      - key: UPLOAD_DIR
+        value: storage/uploads
+      - key: UPLOAD_MAX_SIZE_BYTES
+        value: "5242880"
+
+      # JWT: Render genera un secreto aleatorio.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_TTL_SECONDS
+        value: "900"
+      - key: JWT_REFRESH_TTL_DAYS
+        value: "30"
+      - key: JWT_ISSUER
+        value: playa-honda-api
+      - key: JWT_AUDIENCE
+        value: playa-honda-app
+
+      # Correo de recuperación de contraseña (opcional). Déjalos vacíos si no se usa.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false

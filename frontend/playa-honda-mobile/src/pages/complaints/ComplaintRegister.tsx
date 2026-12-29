@@ -29,6 +29,7 @@ import PhotoPicker from '../../components/forms/PhotoPicker';
 import PageHeader from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import { complaintsService } from '../../services/api/complaints.service';
+import { API_CONFIG } from '../../services/api/client';
 import type { Complaint, ComplaintCategory } from '../../types/complaint';
 import { COMPLAINT_CATEGORY_META, COMPLAINT_CATEGORY_ORDER } from '../../utils/complaints';
 import { formatLongDateSentence, getTodayKey } from '../../utils/format';
@@ -181,13 +182,13 @@ const ComplaintRegister: React.FC = () => {
       <PageHeader title="Nuevo reclamo" defaultHref="/complaints" />
       <IonContent>
         <div className="ph-container">
-          <div className="ph-alert ph-alert--info ph-form-demo" role="note">
+          {API_CONFIG.mode === 'mock' && (<div className="ph-alert ph-alert--info ph-form-demo" role="note">
             <IonIcon icon={informationCircleOutline} aria-hidden="true" />
             <span>
               <strong>Modo demostración.</strong> El reclamo y sus fotografías se guardan solo en este dispositivo y no
               se envían a administración.
             </span>
-          </div>
+          </div>)}
 
           <div className="ph-card ph-form-card">
             {errors.form && (
@@ -335,12 +336,12 @@ const ComplaintRegister: React.FC = () => {
 
                 <div className="ph-success-code">{createdComplaint.code}</div>
 
-                <div className="ph-alert ph-alert--info">
+                {API_CONFIG.mode === 'mock' && <div className="ph-alert ph-alert--info">
                   <IonIcon icon={informationCircleOutline} aria-hidden="true" />
                   <span>
                     Modo demostración: el reclamo se guarda solo en este dispositivo y no se envía a administración.
                   </span>
-                </div>
+                </div>}
 
                 <div className="ph-modal-actions">
                   <IonButton type="button" expand="block" onClick={handleGoToComplaints}>

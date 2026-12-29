@@ -23,6 +23,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/common/EmptyState';
+import StatusStepper from '../../components/common/StatusStepper';
 import PageHeader from '../../components/layout/PageHeader';
 import { suggestionsService } from '../../services/api/suggestions.service';
 import type { Suggestion, SuggestionStatus } from '../../types/suggestion';
@@ -321,6 +322,17 @@ const SuggestionsContent: React.FC = () => {
                     <span className="ph-case-hero-code">{detailSuggestion.code}</span>
                     <span className="ph-case-hero-sub">{detailCategory.label}</span>
                   </div>
+
+                  <StatusStepper
+                    steps={SUGGESTION_STATUS_ORDER}
+                    labels={Object.fromEntries(
+                      SUGGESTION_STATUS_ORDER.map((status) => [
+                        status,
+                        SUGGESTION_STATUS_META[status].label,
+                      ]),
+                    ) as Record<SuggestionStatus, string>}
+                    current={detailSuggestion.status}
+                  />
                   <span className={`ph-badge ph-badge--${detailMeta.tone}`}>{detailMeta.label}</span>
                 </div>
 

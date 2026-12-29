@@ -24,6 +24,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/common/EmptyState';
+import StatusStepper from '../../components/common/StatusStepper';
 import PageHeader from '../../components/layout/PageHeader';
 import { observationsService } from '../../services/api/observations.service';
 import type { Observation, ObservationStatus } from '../../types/observation';
@@ -325,6 +326,17 @@ const ObservationsContent: React.FC = () => {
                     <span className="ph-case-hero-code">{detailObservation.code}</span>
                     <span className="ph-case-hero-sub">{detailCategory.label}</span>
                   </div>
+
+                  <StatusStepper
+                    steps={OBSERVATION_STATUS_ORDER}
+                    labels={Object.fromEntries(
+                      OBSERVATION_STATUS_ORDER.map((status) => [
+                        status,
+                        OBSERVATION_STATUS_META[status].label,
+                      ]),
+                    ) as Record<ObservationStatus, string>}
+                    current={detailObservation.status}
+                  />
                   <span className={`ph-badge ph-badge--${detailMeta.tone}`}>{detailMeta.label}</span>
                 </div>
 

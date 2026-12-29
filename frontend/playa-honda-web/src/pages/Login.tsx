@@ -14,6 +14,8 @@ export default function LoginPage() {
   const location = useLocation();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,10 +31,15 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await login(identifier.trim(), password);
+      await login(identifier.trim(), password, otp || undefined);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(errorText(err));
+      const message = errorText(err);
+      setError(message);
+      if (message === 'MFA_REQUIRED') {
+        setMfaRequired(true);
+        setError('Ingresa el código de tu aplicación autenticadora.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -70,6 +77,24 @@ export default function LoginPage() {
               disabled={submitting}
             />
           </label>
+
+          {mfaRequired && (
+            <label className="field">
+              <span>Código MFA</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={otp}
+                onChange={(event) => setOtp(event.target.value)}
+                placeholder="123456"
+                required
+                minLength={6}
+                maxLength={12}
+                disabled={submitting}
+              />
+            </label>
+          )}
 
           <label className="field">
             <span>Contraseña</span>

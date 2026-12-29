@@ -12,7 +12,11 @@ interface GuardProps {
  * Cuando exista el backend NestJS, la sesión vendrá del token validado.
  */
 export const RequireAuth: React.FC<GuardProps> = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return null;
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -25,7 +29,11 @@ export const RequireAuth: React.FC<GuardProps> = ({ children }) => {
  * Evita que un usuario con sesión activa vuelva a /login o /register.
  */
 export const PublicOnly: React.FC<GuardProps> = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return null;
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/home" replace />;

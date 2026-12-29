@@ -1,0 +1,16 @@
+.ph-skeleton {
+  display: inline-block;
+  overflow: hidden;
+  background: #e8ecef;
+  border-radius: 6px;
+  animation: ph-skeleton-pulse 1.35s ease-in-out infinite;
+}
+
+.ph-skeleton--rounded {
+  border-radius: 999px;
+}
+
+@keyframes ph-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}

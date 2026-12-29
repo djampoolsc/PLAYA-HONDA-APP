@@ -32,8 +32,6 @@ import type {
 import { OriginalPropertiesQueryService } from '../../integrations/original-database/original-properties-query.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { CreatePropertyLinkDto } from './dto/create-property-link.dto.js';
-import type { CreateOriginalPropertyDto } from './dto/create-original-property.dto.js';
-import type { UpdateOriginalPropertyDto } from './dto/update-original-property.dto.js';
 import type { PropertiesQueryDto } from './dto/properties-query.dto.js';
 import type { PropertyLinksQueryDto } from './dto/property-links-query.dto.js';
 import { toPropertyDetail, toPropertyLinkDto, toPropertySummary } from './properties.mapper.js';
@@ -97,73 +95,6 @@ export class PropertiesService {
       items: result.items.map(toPropertySummary),
       meta: buildPaginationMeta(result.total, page, limit),
     };
-  }
-
-  async createOriginalProperty(
-    dto: CreateOriginalPropertyDto,
-  ): Promise<PropertyDetailDto> {
-    try {
-      const property = await this.originalProperties.createProperty(dto);
-      return toPropertyDetail(property);
-    } catch (error) {
-      if (error instanceof Error && error.message === 'PROPERTY_CODE_DUPLICATE') {
-        throw new ConflictException('Ya existe una propiedad con ese código.');
-      }
-      if (error instanceof Error && error.message === 'OWNER_NOT_FOUND') {
-        throw new NotFoundException('Propietario no encontrado.');
-      }
-      if (error instanceof Error && error.message === 'OWNER_DETAILS_REQUIRED') {
-        throw new BadRequestException(
-          'Indica el propietario existente o agrega documento y nombre del nuevo propietario.',
-        );
-      }
-      return this.failOriginal(
-        error,
-        'No se pudo crear la propiedad en la base original.',
-        'No se pudo crear la propiedad en este momento.',
-      );
-    }
-  }
-
-  async updateOriginalProperty(
-    propertyCode: string,
-    dto: UpdateOriginalPropertyDto,
-  ): Promise<PropertyDetailDto> {
-    try {
-      const property = await this.originalProperties.updateProperty(propertyCode, dto);
-      return toPropertyDetail(property);
-    } catch (error) {
-      if (error instanceof Error && error.message === 'PROPERTY_CODE_DUPLICATE') {
-        throw new ConflictException('Ya existe una propiedad con ese código.');
-      }
-      if (error instanceof Error && error.message === 'OWNER_NOT_FOUND') {
-        throw new NotFoundException('Propietario no encontrado.');
-      }
-      if (error instanceof Error && error.message === 'PROPERTY_NOT_FOUND') {
-        throw new NotFoundException('Propiedad no encontrada.');
-      }
-      return this.failOriginal(
-        error,
-        'No se pudo actualizar la propiedad en la base original.',
-        'No se pudo actualizar la propiedad en este momento.',
-      );
-    }
-  }
-
-  async deleteOriginalProperty(propertyCode: string): Promise<{ deleted: true }> {
-    try {
-      await this.originalProperties.deleteProperty(propertyCode);
-      return { deleted: true };
-    } catch (error) {
-      if (error instanceof Error && error.message === 'PROPERTY_NOT_FOUND') {
-        throw new NotFoundException('Propiedad no encontrada.');
-      }
-      return this.failOriginal(
-        error,
-        'No se pudo eliminar la propiedad en la base original.',
-        'No se pudo eliminar la propiedad en este momento.',
-      );
-    }
   }
 
   async getById(actor: AuthenticatedUser, propertyCode: string): Promise<PropertyDetailDto> {

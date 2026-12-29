@@ -156,6 +156,16 @@ export class EnvironmentVariables {
   @Max(60_000)
   DB_RETRY_DELAY_MS = 1000;
 
+  // TLS para MySQL (obligatorio en TiDB Cloud).
+  @IsOptional()
+  @Transform(toBoolean)
+  @IsBoolean()
+  DB_SSL = false;
+
+  @IsOptional()
+  @IsString()
+  DB_SSL_CA_PATH?: string;
+
   // Archivos y evidencias (Fase 10).
   @IsOptional()
   @IsString()
@@ -206,19 +216,33 @@ export class EnvironmentVariables {
   @IsBoolean()
   FIREBASE_ENABLED = false;
 
-  @ValidateIf((env: EnvironmentVariables) => env.FIREBASE_ENABLED === true)
+  @ValidateIf(
+    (env: EnvironmentVariables) =>
+      env.FIREBASE_ENABLED === true && !env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64,
+  )
   @IsString()
   @IsNotEmpty({ message: 'FIREBASE_PROJECT_ID es obligatorio si FIREBASE_ENABLED=true' })
   FIREBASE_PROJECT_ID?: string;
 
-  @ValidateIf((env: EnvironmentVariables) => env.FIREBASE_ENABLED === true)
+  @ValidateIf(
+    (env: EnvironmentVariables) =>
+      env.FIREBASE_ENABLED === true && !env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64,
+  )
   @IsEmail({}, { message: 'FIREBASE_CLIENT_EMAIL debe ser un correo válido' })
   FIREBASE_CLIENT_EMAIL?: string;
 
-  @ValidateIf((env: EnvironmentVariables) => env.FIREBASE_ENABLED === true)
+  @ValidateIf(
+    (env: EnvironmentVariables) =>
+      env.FIREBASE_ENABLED === true && !env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64,
+  )
   @IsString()
   @IsNotEmpty({ message: 'FIREBASE_PRIVATE_KEY es obligatorio si FIREBASE_ENABLED=true' })
   FIREBASE_PRIVATE_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_SERVICE_ACCOUNT_JSON_BASE64?: string;
 }
 
 export function validateEnvironment(raw: Record<string, unknown>): EnvironmentVariables {

@@ -24,6 +24,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/common/EmptyState';
+import StatusStepper from '../../components/common/StatusStepper';
 import PageHeader from '../../components/layout/PageHeader';
 import { complaintsService } from '../../services/api/complaints.service';
 import type { Complaint, ComplaintStatus } from '../../types/complaint';
@@ -326,6 +327,17 @@ const ComplaintsContent: React.FC = () => {
                     <span className="ph-case-hero-code">{detailComplaint.code}</span>
                     <span className="ph-case-hero-sub">{detailCategory.label}</span>
                   </div>
+
+                  <StatusStepper
+                    steps={COMPLAINT_STATUS_ORDER}
+                    labels={Object.fromEntries(
+                      COMPLAINT_STATUS_ORDER.map((status) => [
+                        status,
+                        COMPLAINT_STATUS_META[status].label,
+                      ]),
+                    ) as Record<ComplaintStatus, string>}
+                    current={detailComplaint.status}
+                  />
                   <span className={`ph-badge ph-badge--${detailMeta.tone}`}>{detailMeta.label}</span>
                 </div>
 

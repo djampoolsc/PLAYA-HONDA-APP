@@ -5,6 +5,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
 import { Public } from '../../common/decorators/public.decorator.js';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.js';
 import { ErrorResponseDto } from '../../common/dto/error-response.dto.js';
 import { APP_CONNECTION } from '../../database/connection-names.js';
 import { OriginalDatabaseService } from '../../integrations/original-database/original-database.service.js';
@@ -75,5 +76,27 @@ export class HealthController {
     }
 
     return { status: 'ready', databases: { app: 'up', original: 'up' } };
+  }
+
+  @Get('metrics')
+  @RequirePermissions('admin.manage')
+  @ApiOperation({ summary: 'Métricas básicas protegidas del proceso y bases de datos.' })
+  async getMetrics(): Promise<{
+    uptimeSeconds: number;
+    memory: NodeJS.MemoryUsage;
+    databases: { app: string; original: string };
+  }> {
+    const results = await Promise.allSettled([
+      this.appDataSource.query('SELECT 1'),
+      this.originalDatabase.ping(),
+    ]);
+    return {
+      uptimeSeconds: Math.round(process.uptime()),
+      memory: process.memoryUsage(),
+      databases: {
+        app: results[0].status === 'fulfilled' ? 'up' : 'down',
+        original: results[1].status === 'fulfilled' ? 'up' : 'down',
+      },
+    };
   }
 }

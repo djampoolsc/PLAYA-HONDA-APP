@@ -105,3 +105,36 @@ export enum StorageDriver {
   LOCAL = 'LOCAL',
   S3 = 'S3',
 }
+
+export enum ReservationStatus {
+  PENDING = 'PENDING',
+  AUTHORIZED = 'AUTHORIZED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+  COMPLETED = 'COMPLETED',
+}
+
+export enum SurveyStatus {
+  DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
+  CLOSED = 'CLOSED',
+}
+
+export enum CommonArea {
+  PISCINA = 'PISCINA',
+  PARRILLAS = 'PARRILLAS',
+  TENIS = 'TENIS',
+  FRONTON = 'FRONTON',
+  SALON = 'SALON',
+}
+
+export enum PaymentStatus {
+  PENDING = 'PENDING',
+  VERIFIED = 'VERIFIED',
+  REJECTED = 'REJECTED',
+}
+
+export enum PaymentProvider {
+  MANUAL = 'MANUAL',
+  EXTERNAL = 'EXTERNAL',
+}

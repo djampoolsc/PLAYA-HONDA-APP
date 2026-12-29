@@ -1,12 +1,13 @@
 import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 
-import AppTabs from './components/navigation/AppTabs';
 import { PublicOnly, RequireAuth } from './components/navigation/RouteGuards';
 import { AuthProvider } from './contexts/AuthProvider';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ResetPassword from './pages/auth/ResetPassword';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -30,6 +31,8 @@ import './theme/app.css';
 
 setupIonicReact();
 
+const AppTabs = lazy(() => import('./components/navigation/AppTabs'));
+
 const App: React.FC = () => (
   <IonApp>
     <AuthProvider>
@@ -52,13 +55,23 @@ const App: React.FC = () => (
               </PublicOnly>
             }
           />
+          <Route
+            path="/reset-password"
+            element={
+              <PublicOnly>
+                <ResetPassword />
+              </PublicOnly>
+            }
+          />
 
           {/* Rutas privadas: tabs con toda la navegación principal */}
           <Route
             path="/*"
             element={
               <RequireAuth>
-                <AppTabs />
+                <Suspense fallback={null}>
+                  <AppTabs />
+                </Suspense>
               </RequireAuth>
             }
           />

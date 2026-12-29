@@ -1,9 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Post,
+  Param,
   Req,
 } from '@nestjs/common';
 import {
@@ -17,6 +19,7 @@ import type { Request } from 'express';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Public } from '../../common/decorators/public.decorator.js';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.js';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import { getRequestContext } from '../../common/utils/request-context.js';
@@ -27,6 +30,7 @@ import { LogoutDto } from './dto/logout.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { DeleteAccountDto } from './dto/delete-account.dto.js';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -95,6 +99,70 @@ export class AuthController {
   @ApiOperation({ summary: 'Consultar el perfil del usuario autenticado' })
   profile(@CurrentUser() user: AuthenticatedUser) {
     return this.authService.getProfile(user);
+  }
+
+  @Get('export')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Exportar los datos personales del usuario autenticado.' })
+  exportData(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.exportData(user);
+  }
+
+  @Delete('account')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @ResponseMessage('Cuenta anonimizada y cerrada.')
+  deleteAccount(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: DeleteAccountDto,
+    @Req() request: Request,
+  ) {
+    return this.authService.deleteAccount(user, dto.password, getRequestContext(request));
+  }
+
+  @Post('mfa/setup')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @RequirePermissions('admin.manage')
+  setupMfa(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.setupMfa(user);
+  }
+
+  @Post('mfa/enable')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @RequirePermissions('admin.manage')
+  enableMfa(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: { otp: string },
+  ) {
+    return this.authService.enableMfa(user, dto.otp);
+  }
+
+  @Get('sessions')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Consultar las sesiones activas del usuario' })
+  sessions(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.listSessions(user);
+  }
+
+  @Delete('sessions/:id')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @ResponseMessage('Sesión revocada correctamente.')
+  revokeSession(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') sessionId: string,
+  ) {
+    return this.authService.revokeSession(user, sessionId);
+  }
+
+  @Delete('sessions')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @ResponseMessage('Todas las sesiones fueron cerradas.')
+  revokeAllSessions(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.revokeAllSessions(user);
   }
 
   @Public()

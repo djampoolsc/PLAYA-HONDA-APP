@@ -6,6 +6,9 @@ import {
   eyeOutline,
   newspaperOutline,
   peopleOutline,
+  calendarOutline,
+  checkboxOutline,
+  cardOutline,
   receiptOutline,
   waterOutline,
 } from 'ionicons/icons';
@@ -26,6 +29,30 @@ export interface QuickAccessItem {
  * Cada tarjeta abre el módulo correspondiente.
  */
 export const QUICK_ACCESS: QuickAccessItem[] = [
+  {
+    id: 'payments',
+    title: 'Pagos',
+    description: 'Registra comprobantes de pago',
+    icon: cardOutline,
+    path: '/payments',
+    tone: 'teal',
+  },
+  {
+    id: 'surveys',
+    title: 'Encuestas',
+    description: 'Participa en decisiones del condominio',
+    icon: checkboxOutline,
+    path: '/surveys',
+    tone: 'ocean',
+  },
+  {
+    id: 'reservations',
+    title: 'Reservas',
+    description: 'Reserva piscina, parrillas y áreas comunes',
+    icon: calendarOutline,
+    path: '/reservations',
+    tone: 'gold',
+  },
   {
     id: 'receipts',
     title: 'Recibos',

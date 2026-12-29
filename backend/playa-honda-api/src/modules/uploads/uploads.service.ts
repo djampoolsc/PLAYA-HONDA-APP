@@ -60,6 +60,48 @@ function normalizeMimeType(value: string): string {
   return MIME_ALIASES[normalized] ?? normalized;
 }
 
+function detectMimeType(buffer: Buffer): string | null {
+  if (
+    buffer.length >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return 'image/png';
+  }
+  if (
+    buffer.length >= 3 &&
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff
+  ) {
+    return 'image/jpeg';
+  }
+  if (
+    buffer.length >= 6 &&
+    (buffer.subarray(0, 6).toString('ascii') === 'GIF87a' ||
+      buffer.subarray(0, 6).toString('ascii') === 'GIF89a')
+  ) {
+    return 'image/gif';
+  }
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  if (buffer.length >= 4 && buffer.subarray(0, 4).toString('ascii') === '%PDF') {
+    return 'application/pdf';
+  }
+  return null;
+}
+
 /** Guarda archivos en disco local y registra sus metadatos en uploads. */
 @Injectable()
 export class UploadsService {
@@ -78,12 +120,12 @@ export class UploadsService {
     if (!file) {
       throw new BadRequestException('El archivo es obligatorio en el campo file.');
     }
-    if (!file.buffer || file.size <= 0) {
+    if (!file.buffer || file.buffer.length <= 0) {
       throw new BadRequestException('El archivo está vacío.');
     }
 
     const config = getUploadsConfig(this.configService);
-    if (file.size > config.maxFileSizeBytes) {
+    if (file.buffer.length > config.maxFileSizeBytes) {
       throw new BadRequestException(
         `El archivo supera el tamaño máximo permitido (${config.maxFileSizeBytes} bytes).`,
       );
@@ -94,6 +136,13 @@ export class UploadsService {
     if (!extension) {
       throw new BadRequestException(
         'Tipo de archivo no permitido. Usa imágenes JPG, PNG, WEBP o GIF, o PDF.',
+      );
+    }
+
+    const detectedMimeType = detectMimeType(file.buffer);
+    if (!detectedMimeType || detectedMimeType !== mimeType) {
+      throw new BadRequestException(
+        'El contenido del archivo no coincide con su tipo declarado.',
       );
     }
 
@@ -112,7 +161,7 @@ export class UploadsService {
           originalName,
           storedName,
           mimeType,
-          sizeBytes: file.size,
+          sizeBytes: file.buffer.length,
           storageDriver: StorageDriver.LOCAL,
           storagePath: absolutePath,
         }),
@@ -125,7 +174,7 @@ export class UploadsService {
         entityType: 'Upload',
         entityId: saved.id,
         description: 'Archivo subido',
-        metadata: { mimeType, sizeBytes: file.size, originalName },
+        metadata: { mimeType, sizeBytes: file.buffer.length, originalName },
         context,
       });
 

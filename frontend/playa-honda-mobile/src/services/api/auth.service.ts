@@ -1,5 +1,6 @@
-import { DEMO_CREDENTIALS, DEMO_USER } from '../../data/mock/user';
+import { DEMO_CREDENTIALS, DEMO_STAFF_CREDENTIALS, DEMO_STAFF_USER, DEMO_USER } from '../../data/mock/user';
 import type { AuthSession, LoginCredentials, RegisterPayload, User } from '../../types/auth';
+import { RESIDENT_PERMISSIONS } from '../../utils/access';
 
 import { API_CONFIG, ApiError, httpRequest, mockDelay } from './client';
 
@@ -16,11 +17,24 @@ interface BackendUser {
   dni: string;
   email: string;
   phone: string | null;
+  role?: { code?: string };
+  permissions?: string[];
 }
 
 interface BackendLoginData {
   accessToken: string;
+  refreshToken: string;
   user: BackendUser;
+}
+
+export interface AuthSessionDto {
+  id: string;
+  current: boolean;
+  device: string;
+  ipAddress: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string;
 }
 
 function mapBackendUser(user: BackendUser): User {
@@ -32,12 +46,15 @@ function mapBackendUser(user: BackendUser): User {
     phone: user.phone ?? '',
     dni: user.dni,
     propertyNumber: '',
+    ...(user.role?.code ? { roleCode: user.role.code } : {}),
+    ...(user.permissions ? { permissions: user.permissions } : {}),
   };
 }
 
 function createMockSession(user: User): AuthSession {
   return {
     token: `mock-token-${user.id}`,
+    refreshToken: `mock-refresh-token-${user.id}`,
     user,
   };
 }
@@ -45,13 +62,18 @@ function createMockSession(user: User): AuthSession {
 async function mockLogin(credentials: LoginCredentials): Promise<AuthSession> {
   await mockDelay();
   const identifier = credentials.identifier.trim().toLowerCase();
-  const validIdentifier = identifier === DEMO_CREDENTIALS.identifier || identifier === DEMO_USER.dni;
+  const isResident = identifier === DEMO_CREDENTIALS.identifier || identifier === DEMO_USER.dni;
+  const isStaff =
+    identifier === DEMO_STAFF_CREDENTIALS.identifier || identifier === DEMO_STAFF_USER.dni;
 
-  if (!validIdentifier || credentials.password !== DEMO_CREDENTIALS.password) {
-    throw new ApiError('Usuario o contraseña incorrectos.', 401);
+  if (isResident && credentials.password === DEMO_CREDENTIALS.password) {
+    return createMockSession(DEMO_USER);
+  }
+  if (isStaff && credentials.password === DEMO_STAFF_CREDENTIALS.password) {
+    return createMockSession(DEMO_STAFF_USER);
   }
 
-  return createMockSession(DEMO_USER);
+  throw new ApiError('Usuario o contraseña incorrectos.', 401);
 }
 
 async function mockRegister(payload: RegisterPayload): Promise<AuthSession> {
@@ -64,6 +86,8 @@ async function mockRegister(payload: RegisterPayload): Promise<AuthSession> {
     phone: payload.phone.trim(),
     dni: payload.dni.trim(),
     propertyNumber: payload.propertyNumber.trim().toUpperCase(),
+    roleCode: 'RESIDENT',
+    permissions: RESIDENT_PERMISSIONS,
   };
 
   return createMockSession(user);
@@ -81,23 +105,81 @@ export const authService = {
         method: 'POST',
         body: credentials,
       });
-      return { token: response.data.accessToken, user: mapBackendUser(response.data.user) };
+      return {
+        token: response.data.accessToken,
+        refreshToken: response.data.refreshToken,
+        user: mapBackendUser(response.data.user),
+      };
     }
     return mockLogin(credentials);
   },
 
-  async register(payload: RegisterPayload): Promise<AuthSession> {
+  async refresh(refreshToken: string): Promise<{ accessToken: string; refreshToken: string } | null> {
+    if (API_CONFIG.mode !== 'http') {
+      return null;
+    }
+    try {
+      const response = await httpRequest<ApiEnvelope<{ accessToken: string; refreshToken: string }>>(
+        '/auth/refresh',
+        { method: 'POST', body: { refreshToken } },
+      );
+      return response.data;
+    } catch {
+      return null;
+    }
+  },
+
+  async logout(refreshToken: string): Promise<void> {
+    if (API_CONFIG.mode !== 'http') {
+      return;
+    }
+    try {
+      await httpRequest<unknown>('/auth/logout', {
+        method: 'POST',
+        body: { refreshToken },
+      });
+    } catch {
+      // El cierre local sigue siendo válido aunque el servidor no responda.
+    }
+  },
+
+  async getSessions(): Promise<AuthSessionDto[]> {
+    if (API_CONFIG.mode !== 'http') {
+      return [];
+    }
+    const response = await httpRequest<ApiEnvelope<AuthSessionDto[]>>('/auth/sessions');
+    return response.data;
+  },
+
+  async revokeSession(sessionId: string): Promise<void> {
+    if (API_CONFIG.mode !== 'http') {
+      return;
+    }
+    await httpRequest<unknown>(`/auth/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async revokeAllSessions(): Promise<void> {
+    if (API_CONFIG.mode !== 'http') {
+      return;
+    }
+    await httpRequest<unknown>('/auth/sessions', { method: 'DELETE' });
+  },
+
+  async register(payload: RegisterPayload): Promise<void> {
     if (API_CONFIG.mode === 'http') {
       const { propertyNumber, ...userData } = payload;
-      return httpRequest<AuthSession>('/auth/register', {
+      await httpRequest<unknown>('/auth/register', {
         method: 'POST',
         body: {
           ...userData,
           propertyCode: propertyNumber.trim(),
         },
       });
+      return;
     }
-    return mockRegister(payload);
+    await mockRegister(payload);
   },
 
   /**
@@ -113,5 +195,35 @@ export const authService = {
     }
     await mockDelay(600);
     return { message: 'Solicitud registrada.' };
+  },
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    if (API_CONFIG.mode === 'http') {
+      await httpRequest<unknown>('/auth/reset-password', {
+        method: 'POST',
+        body: { token, newPassword },
+      });
+      return;
+    }
+    await mockDelay(600);
+  },
+
+  async exportData(): Promise<Record<string, unknown>> {
+    if (API_CONFIG.mode === 'http') {
+      const response = await httpRequest<ApiEnvelope<Record<string, unknown>>>('/auth/export');
+      return response.data;
+    }
+    return {};
+  },
+
+  async deleteAccount(password: string): Promise<void> {
+    if (API_CONFIG.mode === 'http') {
+      await httpRequest<unknown>('/auth/account', {
+        method: 'DELETE',
+        body: { password },
+      });
+      return;
+    }
+    await mockDelay(600);
   },
 };

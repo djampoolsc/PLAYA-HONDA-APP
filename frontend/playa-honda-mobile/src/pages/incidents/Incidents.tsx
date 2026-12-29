@@ -25,6 +25,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/common/EmptyState';
+import StatusStepper from '../../components/common/StatusStepper';
 import PageHeader from '../../components/layout/PageHeader';
 import { incidentsService } from '../../services/api/incidents.service';
 import type { Incident, IncidentPriority, IncidentStatus } from '../../types/incident';
@@ -396,6 +397,17 @@ const IncidentsContent: React.FC = () => {
                     <span className="ph-case-hero-code">{detailIncident.code}</span>
                     <span className="ph-case-hero-sub">{detailType.label}</span>
                   </div>
+
+                  <StatusStepper
+                    steps={INCIDENT_STATUS_ORDER}
+                    labels={Object.fromEntries(
+                      INCIDENT_STATUS_ORDER.map((status) => [
+                        status,
+                        INCIDENT_STATUS_META[status].label,
+                      ]),
+                    ) as Record<IncidentStatus, string>}
+                    current={detailIncident.status}
+                  />
                   <span className={`ph-badge ph-badge--${detailStatus.tone}`}>{detailStatus.label}</span>
                 </div>
 

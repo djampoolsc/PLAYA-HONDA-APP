@@ -20,5 +20,10 @@ export interface Visitor {
   createdAt: string;
 }
 
+/** Tipo de documento que se envía al registrar un invitado. */
+export type VisitorDocumentType = 'DNI' | 'PASAPORTE' | 'CE';
+
 /** Datos que envía el formulario para registrar un invitado. */
-export type VisitorInput = Omit<Visitor, 'id' | 'status' | 'qrCode' | 'createdAt'>;
+export type VisitorInput = Omit<Visitor, 'id' | 'status' | 'qrCode' | 'createdAt'> & {
+  documentType?: VisitorDocumentType;
+};

@@ -2,7 +2,6 @@ import {
   IonButton,
   IonContent,
   IonIcon,
-  IonInput,
   IonModal,
   IonPage,
   IonSpinner,
@@ -13,170 +12,149 @@ import {
   alertCircleOutline,
   arrowForwardOutline,
   calendarOutline,
-  cardOutline,
+  carOutline,
   chatboxEllipsesOutline,
   checkmarkCircleOutline,
+  closeCircleOutline,
   informationCircleOutline,
+  logoWhatsapp,
   peopleOutline,
   personAddOutline,
-  personOutline,
-  timeOutline,
+  send,
+  sparklesOutline,
 } from 'ionicons/icons';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 
-import DemoQr from '../../components/common/DemoQr';
-import Field from '../../components/forms/Field';
 import PageHeader from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import { API_CONFIG } from '../../services/api/client';
 import { visitorsService } from '../../services/api/visitors.service';
 import type { Visitor } from '../../types/visitor';
-import { formatLongDateSentence, getTodayKey } from '../../utils/format';
-import { isDocument } from '../../utils/validation';
+import { formatShortDate, getTodayKey } from '../../utils/format';
+import { guestKey, parseVisitorMessage, type ParsedGuest } from '../../utils/visitorMessage';
 import './VisitorRegister.css';
 
-interface VisitorFormValues {
-  fullName: string;
-  document: string;
-  visitDate: string;
-  entryTime: string;
-  exitTime: string;
-  guests: string;
-  notes: string;
-}
+const MAX_OBSERVATIONS = 1000;
 
-type VisitorFormField = keyof VisitorFormValues;
+const EXAMPLE_TEXT = `👥 Invitados (3)
+1. Fernando Lioo Zapata, DNI 41219648
+2. Roxana Balladares Lara, DNI 40609727
+3. Carlos Balladares Lara, Pasaporte PAT 550397
 
-type VisitorFormErrors = Partial<Record<VisitorFormField, string>> & { form?: string };
-
-function createInitialValues(): VisitorFormValues {
-  return {
-    fullName: '',
-    document: '',
-    visitDate: getTodayKey(),
-    entryTime: '',
-    exitTime: '',
-    guests: '1',
-    notes: '',
-  };
-}
-
-const MAX_NOTES = 300;
+📅 Ingreso: 29/12/2026
+🚗 Vehículos: ABC-123`;
 
 const VisitorRegister: React.FC = () => {
   const router = useIonRouter();
   const { user } = useAuth();
+  const location = useLocation();
+  const repeat = (location.state as { repeat?: Visitor } | null)?.repeat;
 
-  const [values, setValues] = useState<VisitorFormValues>(createInitialValues);
-  const [errors, setErrors] = useState<VisitorFormErrors>({});
+  const [message, setMessage] = useState(() =>
+    repeat
+      ? `${repeat.fullName}, ${/^\d{8}$/.test(repeat.document) ? 'DNI' : 'Documento'} ${repeat.document}`
+      : '',
+  );
+  const [removedKeys, setRemovedKeys] = useState<Set<string>>(() => new Set());
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [createdVisitor, setCreatedVisitor] = useState<Visitor | null>(null);
+  const [createdVisitors, setCreatedVisitors] = useState<Visitor[]>([]);
   const [successOpen, setSuccessOpen] = useState(false);
 
-  const todayKey = getTodayKey();
   // En modo HTTP la base de datos solo guarda nombre, documento y observaciones (vehículo).
   const isHttp = API_CONFIG.mode === 'http';
 
-  function updateValue<K extends VisitorFormField>(key: K, value: VisitorFormValues[K]) {
-    setValues((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, [key]: undefined, form: undefined }));
+  const parsed = useMemo(() => parseVisitorMessage(message), [message]);
+  const visibleGuests = useMemo(
+    () => parsed.guests.filter((guest) => !removedKeys.has(guestKey(guest))),
+    [parsed, removedKeys],
+  );
+  const removedCount = parsed.guests.length - visibleGuests.length;
+
+  function handleMessageChange(value: string) {
+    setMessage(value);
+    setRemovedKeys(new Set());
+    setFormError(null);
   }
 
-  const validate = (): VisitorFormErrors => {
-    const next: VisitorFormErrors = {};
-    const fullName = values.fullName.trim();
-    const document = values.document.trim();
-    const guestsNumber = Number(values.guests);
+  const removeGuest = (guest: ParsedGuest) => {
+    setRemovedKeys((current) => {
+      const next = new Set(current);
+      next.add(guestKey(guest));
+      return next;
+    });
+  };
 
-    if (!fullName) {
-      next.fullName = 'Ingresa el nombre completo del invitado.';
-    } else if (fullName.length < 3) {
-      next.fullName = 'El nombre debe tener al menos 3 caracteres.';
-    } else if (!fullName.includes(' ')) {
-      next.fullName = 'Ingresa nombres y apellidos del invitado.';
+  const buildObservations = (): string => {
+    const parts: string[] = [];
+    if (parsed.responsible) {
+      const { fullName, documentType, document } = parsed.responsible;
+      parts.push(`Responsable: ${fullName}${document ? ` (${documentType} ${document})` : ''}`);
     }
-
-    if (!document) {
-      next.document = 'Ingresa el DNI o documento del invitado.';
-    } else if (!isDocument(document)) {
-      next.document = 'Ingresa un DNI de 8 dígitos o un documento de 6 a 12 caracteres.';
+    if (parsed.vehicles) {
+      parts.push(`Vehículos: ${parsed.vehicles}`);
     }
-
-    if (!isHttp) {
-      if (!values.visitDate) {
-        next.visitDate = 'Selecciona la fecha de visita.';
-      } else if (values.visitDate < todayKey) {
-        next.visitDate = 'La fecha de visita no puede ser anterior a hoy.';
-      }
-
-      if (!values.entryTime) {
-        next.entryTime = 'Indica la hora de ingreso estimada.';
-      }
-
-      if (!values.exitTime) {
-        next.exitTime = 'Indica la hora de salida estimada.';
-      } else if (values.entryTime && values.exitTime <= values.entryTime) {
-        next.exitTime = 'La hora de salida debe ser posterior a la hora de ingreso.';
-      }
-
-      if (!values.guests.trim()) {
-        next.guests = 'Indica el número de invitados.';
-      } else if (!Number.isInteger(guestsNumber) || guestsNumber < 1 || guestsNumber > 10) {
-        next.guests = 'Ingresa entre 1 y 10 invitados.';
-      }
+    if (parsed.exitDate) {
+      parts.push(`Salida: ${formatShortDate(parsed.exitDate)}`);
     }
-
-    if (values.notes.trim().length > MAX_NOTES) {
-      next.notes = `Las observaciones no pueden superar los ${MAX_NOTES} caracteres.`;
-    }
-
-    if (Object.keys(next).length > 0) {
-      next.form = 'Revisa los campos marcados antes de continuar.';
-    }
-
-    return next;
+    return parts.join(' · ').slice(0, MAX_OBSERVATIONS);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
+    if (isSubmitting) {
+      return;
+    }
+    setFormError(null);
 
-    if (nextErrors.form) {
+    if (visibleGuests.length === 0) {
+      setFormError('Escribe al menos un invitado. Por ejemplo: "Juan Pérez, DNI 41258736".');
       return;
     }
 
-    const notes = values.notes.trim();
+    const visitDate = parsed.visitDate ?? getTodayKey();
+    const observations = buildObservations();
+
     setIsSubmitting(true);
+    const created: Visitor[] = [];
     try {
-      const visitor = await visitorsService.createVisitor({
-        fullName: values.fullName.trim(),
-        document: values.document.trim().toUpperCase(),
-        visitDate: isHttp ? todayKey : values.visitDate,
-        entryTime: isHttp ? '' : values.entryTime,
-        exitTime: isHttp ? '' : values.exitTime,
-        guests: isHttp ? 1 : Number(values.guests),
-        propertyNumber: user?.propertyNumber ?? '',
-        ...(notes ? { notes } : {}),
-      });
-      setCreatedVisitor(visitor);
+      for (const guest of visibleGuests) {
+        const visitor = await visitorsService.createVisitor({
+          fullName: guest.fullName,
+          document: guest.document,
+          documentType: guest.documentType,
+          visitDate,
+          entryTime: '',
+          exitTime: '',
+          guests: 1,
+          propertyNumber: user?.propertyNumber ?? '',
+          ...(observations ? { notes: observations } : {}),
+        });
+        created.push(visitor);
+      }
+      setCreatedVisitors(created);
       setSuccessOpen(true);
     } catch (err) {
-      setErrors({
-        form: err instanceof Error ? err.message : 'No se pudo registrar al invitado. Inténtalo de nuevo.',
-      });
+      const base = err instanceof Error ? err.message : 'No se pudo registrar a los invitados. Inténtalo de nuevo.';
+      setFormError(
+        created.length > 0
+          ? `${base} Se registraron ${created.length} de ${visibleGuests.length} invitados.`
+          : base,
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleRegisterAnother = () => {
+  const handleRegisterMore = () => {
     setSuccessOpen(false);
-    setCreatedVisitor(null);
-    setValues(createInitialValues());
-    setErrors({});
+    setCreatedVisitors([]);
+    setMessage('');
+    setRemovedKeys(new Set());
+    setFormError(null);
   };
 
   const handleGoToVisitors = () => {
@@ -186,7 +164,7 @@ const VisitorRegister: React.FC = () => {
 
   return (
     <IonPage>
-      <PageHeader title="Registrar invitado" defaultHref="/visitors" />
+      <PageHeader title="Registrar invitados" defaultHref="/visitors" />
       <IonContent>
         <div className="ph-container">
           {!isHttp && (
@@ -199,193 +177,184 @@ const VisitorRegister: React.FC = () => {
             </div>
           )}
 
-          <div className="ph-card ph-form-card">
-            {errors.form && (
-              <div className="ph-alert ph-alert--error ph-form-summary" role="alert">
+          <div className="ph-wa-chat">
+            <div className="ph-wa-bubble ph-wa-bubble--in">
+              <span className="ph-wa-bubble-title">
+                <IonIcon icon={logoWhatsapp} aria-hidden="true" />
+                Registro rápido
+              </span>
+              <span>
+                Escribe o pega aquí el mensaje de tus invitados, tal como lo enviarías por WhatsApp. La app separa los
+                nombres, los documentos, las fechas y el vehículo. También puedes escribir una persona por línea.
+              </span>
+            </div>
+
+            <div className="ph-wa-bubble ph-wa-bubble--in ph-wa-bubble--example">
+              <span className="ph-wa-bubble-title">
+                <IonIcon icon={sparklesOutline} aria-hidden="true" />
+                Ejemplo
+              </span>
+              <pre className="ph-wa-example">{EXAMPLE_TEXT}</pre>
+              <span className="ph-wa-example-note">
+                También funciona con el mensaje completo: responsable del grupo, propiedad, garita y notas.
+              </span>
+            </div>
+
+            <form className="ph-wa-composer" onSubmit={handleSubmit} noValidate>
+              <IonTextarea
+                className="ph-wa-input"
+                value={message}
+                rows={3}
+                autoGrow
+                aria-label="Mensaje con la lista de invitados"
+                placeholder="Escribe o pega aquí a tus invitados…"
+                onIonInput={(event) => handleMessageChange(String(event.detail.value ?? ''))}
+              />
+              <button
+                type="submit"
+                className="ph-wa-send"
+                aria-label="Registrar invitados"
+                disabled={isSubmitting || visibleGuests.length === 0}
+              >
+                {isSubmitting ? (
+                  <IonSpinner name="crescent" aria-hidden="true" />
+                ) : (
+                  <IonIcon icon={send} aria-hidden="true" />
+                )}
+              </button>
+            </form>
+
+            {formError && (
+              <div className="ph-alert ph-alert--error" role="alert">
                 <IonIcon icon={alertCircleOutline} aria-hidden="true" />
-                <span>{errors.form}</span>
+                <span>{formError}</span>
               </div>
             )}
 
-            <form className="ph-form" onSubmit={handleSubmit} noValidate>
-              <Field label="Nombre completo del invitado" error={errors.fullName}>
-                <IonInput
-                  className={`ph-input${errors.fullName ? ' ion-invalid ion-touched' : ''}`}
-                  value={values.fullName}
-                  placeholder="Ej. Rosa Delgado Paredes"
-                  autocomplete="name"
-                  aria-label="Nombre completo del invitado"
-                  onIonInput={(event) => updateValue('fullName', String(event.detail.value ?? ''))}
-                >
-                  <IonIcon slot="start" icon={personOutline} aria-hidden="true" className="ph-input-icon" />
-                </IonInput>
-              </Field>
-
-              <Field
-                label="DNI o documento"
-                error={errors.document}
-                hint="DNI de 8 dígitos o documento de 6 a 12 caracteres."
-              >
-                <IonInput
-                  className={`ph-input${errors.document ? ' ion-invalid ion-touched' : ''}`}
-                  value={values.document}
-                  placeholder="Ej. 41258736 o CE-004512"
-                  maxlength={12}
-                  autocomplete="off"
-                  aria-label="DNI o documento"
-                  onIonInput={(event) => updateValue('document', String(event.detail.value ?? ''))}
-                >
-                  <IonIcon slot="start" icon={cardOutline} aria-hidden="true" className="ph-input-icon" />
-                </IonInput>
-              </Field>
-
-              {!isHttp && (
-                <>
-                  <Field label="Fecha de visita" error={errors.visitDate}>
-                    <IonInput
-                      className={`ph-input${errors.visitDate ? ' ion-invalid ion-touched' : ''}`}
-                      type="date"
-                      value={values.visitDate}
-                      min={todayKey}
-                      aria-label="Fecha de visita"
-                      onIonInput={(event) => updateValue('visitDate', String(event.detail.value ?? ''))}
-                    >
-                      <IonIcon slot="start" icon={calendarOutline} aria-hidden="true" className="ph-input-icon" />
-                    </IonInput>
-                  </Field>
-
-                  <div className="ph-visitor-time-grid">
-                    <Field label="Hora de ingreso estimada" error={errors.entryTime}>
-                      <IonInput
-                        className={`ph-input${errors.entryTime ? ' ion-invalid ion-touched' : ''}`}
-                        type="time"
-                        value={values.entryTime}
-                        aria-label="Hora de ingreso estimada"
-                        onIonInput={(event) => updateValue('entryTime', String(event.detail.value ?? ''))}
-                      >
-                        <IonIcon slot="start" icon={timeOutline} aria-hidden="true" className="ph-input-icon" />
-                      </IonInput>
-                    </Field>
-
-                    <Field label="Hora de salida estimada" error={errors.exitTime}>
-                      <IonInput
-                        className={`ph-input${errors.exitTime ? ' ion-invalid ion-touched' : ''}`}
-                        type="time"
-                        value={values.exitTime}
-                        aria-label="Hora de salida estimada"
-                        onIonInput={(event) => updateValue('exitTime', String(event.detail.value ?? ''))}
-                      >
-                        <IonIcon slot="start" icon={timeOutline} aria-hidden="true" className="ph-input-icon" />
-                      </IonInput>
-                    </Field>
-                  </div>
-
-                  <Field label="Número de invitados" error={errors.guests} hint="Entre 1 y 10 personas.">
-                    <IonInput
-                      className={`ph-input${errors.guests ? ' ion-invalid ion-touched' : ''}`}
-                      type="number"
-                      inputmode="numeric"
-                      min="1"
-                      max="10"
-                      step="1"
-                      value={values.guests}
-                      aria-label="Número de invitados"
-                      onIonInput={(event) => updateValue('guests', String(event.detail.value ?? ''))}
-                    >
-                      <IonIcon slot="start" icon={peopleOutline} aria-hidden="true" className="ph-input-icon" />
-                    </IonInput>
-                  </Field>
-                </>
-              )}
-
-              <Field
-                label="Observaciones"
-                error={errors.notes}
-                hint={`Opcional · ${values.notes.length}/${MAX_NOTES} caracteres`}
-              >
-                <IonTextarea
-                  className={`ph-input ph-textarea${errors.notes ? ' ion-invalid ion-touched' : ''}`}
-                  value={values.notes}
-                  placeholder="Motivo de la visita, vehículo, indicaciones para portería…"
-                  rows={3}
-                  maxlength={MAX_NOTES}
-                  autoGrow
-                  aria-label="Observaciones"
-                  onIonInput={(event) => updateValue('notes', String(event.detail.value ?? ''))}
-                />
-              </Field>
-
-              <div className="ph-form-actions">
-                <IonButton type="submit" expand="block" disabled={isSubmitting}>
-                  {isSubmitting ? (
-                    <>
-                      <IonSpinner name="crescent" className="ph-btn-spinner" />
-                      Registrando invitado…
-                    </>
-                  ) : (
-                    <>
-                      <IonIcon slot="start" icon={personAddOutline} aria-hidden="true" />
-                      Registrar invitado
-                    </>
+            {message.trim() !== '' && (
+              <section className="ph-wa-preview" aria-live="polite" aria-label="Datos detectados en el mensaje">
+                <div className="ph-wa-preview-head">
+                  <span className="ph-wa-preview-title">
+                    <IonIcon icon={peopleOutline} aria-hidden="true" />
+                    {visibleGuests.length} {visibleGuests.length === 1 ? 'invitado detectado' : 'invitados detectados'}
+                  </span>
+                  {removedCount > 0 && (
+                    <span className="ph-wa-preview-removed">
+                      {removedCount} {removedCount === 1 ? 'quitado' : 'quitados'}
+                    </span>
                   )}
-                </IonButton>
-                <IonButton type="button" expand="block" fill="outline" onClick={() => router.push('/visitors', 'back')}>
-                  Cancelar
-                </IonButton>
-              </div>
-            </form>
+                </div>
+
+                <div className="ph-wa-chips">
+                  <span className={`ph-wa-chip${parsed.visitDate ? ' ph-wa-chip--ok' : ''}`}>
+                    <IonIcon icon={calendarOutline} aria-hidden="true" />
+                    Ingreso: {parsed.visitDate ? formatShortDate(parsed.visitDate) : 'Hoy'}
+                  </span>
+                  {parsed.exitDate && (
+                    <span className="ph-wa-chip">
+                      <IonIcon icon={calendarOutline} aria-hidden="true" />
+                      Salida: {formatShortDate(parsed.exitDate)}
+                    </span>
+                  )}
+                  {parsed.vehicles && (
+                    <span className="ph-wa-chip">
+                      <IonIcon icon={carOutline} aria-hidden="true" />
+                      {parsed.vehicles}
+                    </span>
+                  )}
+                  {parsed.responsible && (
+                    <span className="ph-wa-chip">Responsable: {parsed.responsible.fullName}</span>
+                  )}
+                </div>
+
+                {visibleGuests.length === 0 ? (
+                  <p className="ph-wa-empty">
+                    No se detectaron invitados. Escribe una persona por línea, por ejemplo:{' '}
+                    <strong>Juan Pérez, DNI 41258736</strong>.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="ph-wa-guest-list">
+                      {visibleGuests.map((guest, index) => (
+                        <li key={guestKey(guest)} className="ph-wa-guest">
+                          <span className="ph-wa-guest-index">{index + 1}</span>
+                          <span className="ph-wa-guest-main">
+                            <span className="ph-wa-guest-name">{guest.fullName}</span>
+                            <span className="ph-wa-guest-doc">
+                              {guest.document ? `${guest.documentType} ${guest.document}` : 'Sin documento'}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            className="ph-wa-guest-remove"
+                            aria-label={`Quitar a ${guest.fullName}`}
+                            disabled={isSubmitting}
+                            onClick={() => removeGuest(guest)}
+                          >
+                            <IonIcon icon={closeCircleOutline} aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="ph-wa-hint">
+                      Revisa la lista y pulsa el botón de enviar. Se registrará una solicitud por cada invitado.
+                    </p>
+                  </>
+                )}
+              </section>
+            )}
           </div>
         </div>
 
-        {/* Confirmación con el QR del registro */}
+        {/* Confirmación del registro */}
         <IonModal isOpen={successOpen} onDidDismiss={() => setSuccessOpen(false)} className="ph-glass-modal" mode="md">
           <div className="ph-modal-card ph-visitor-success">
             <span className="ph-modal-icon ph-modal-icon--success">
               <IonIcon icon={checkmarkCircleOutline} aria-hidden="true" />
             </span>
-            <h2 className="ph-modal-title">Invitado registrado</h2>
+            <h2 className="ph-modal-title">
+              {createdVisitors.length === 1
+                ? '1 invitado registrado'
+                : `${createdVisitors.length} invitados registrados`}
+            </h2>
 
-            {createdVisitor && (
-              <>
-                {isHttp ? (
-                  <p className="ph-modal-text">
-                    <strong>{createdVisitor.fullName}</strong> quedó registrado en la base de datos del condominio. La
-                    portería confirmará su ingreso. El estado es <strong>Pendiente</strong>.
-                  </p>
-                ) : (
-                  <>
-                    <p className="ph-modal-text">
-                      <strong>{createdVisitor.fullName}</strong> quedó registrado para el{' '}
-                      {formatLongDateSentence(createdVisitor.visitDate)}, de {createdVisitor.entryTime} a{' '}
-                      {createdVisitor.exitTime}. El estado de autorización es <strong>Pendiente</strong>.
-                    </p>
+            <p className="ph-modal-text">
+              {isHttp
+                ? 'Los invitados quedaron registrados en la base de datos del condominio con estado Pendiente. La portería confirmará su ingreso.'
+                : 'Los invitados quedaron registrados con estado Pendiente. Cada uno tiene su propio QR en el registro de invitados.'}
+            </p>
 
-                    <div className="ph-qr-panel">
-                      <DemoQr value={createdVisitor.qrCode} label={createdVisitor.fullName} />
-                      <p className="ph-qr-help">
-                        Guarda este código y preséntalo en portería el día de la visita. Es un QR de demostración y no
-                        abre ningún acceso real.
-                      </p>
-                    </div>
-                  </>
-                )}
-
-                <div className="ph-alert ph-alert--info ph-visitor-note">
-                  <IonIcon icon={chatboxEllipsesOutline} aria-hidden="true" />
-                  <span>La administración confirmará la autorización. Puedes revisar el estado en el registro.</span>
-                </div>
-
-                <div className="ph-modal-actions">
-                  <IonButton type="button" expand="block" onClick={handleGoToVisitors}>
-                    <IonIcon slot="start" icon={arrowForwardOutline} aria-hidden="true" />
-                    Ver registro de invitados
-                  </IonButton>
-                  <IonButton type="button" expand="block" fill="outline" onClick={handleRegisterAnother}>
-                    Registrar otro invitado
-                  </IonButton>
-                </div>
-              </>
+            {createdVisitors.length > 0 && (
+              <ul className="ph-wa-guest-list ph-wa-guest-list--modal">
+                {createdVisitors.map((visitor, index) => (
+                  <li key={visitor.id} className="ph-wa-guest">
+                    <span className="ph-wa-guest-index">{index + 1}</span>
+                    <span className="ph-wa-guest-main">
+                      <span className="ph-wa-guest-name">{visitor.fullName}</span>
+                      <span className="ph-wa-guest-doc">
+                        {visitor.document ? `Documento ${visitor.document}` : 'Sin documento'}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             )}
+
+            <div className="ph-alert ph-alert--info ph-visitor-note">
+              <IonIcon icon={chatboxEllipsesOutline} aria-hidden="true" />
+              <span>La administración confirmará la autorización. Puedes revisar el estado en el registro.</span>
+            </div>
+
+            <div className="ph-modal-actions">
+              <IonButton type="button" expand="block" onClick={handleGoToVisitors}>
+                <IonIcon slot="start" icon={arrowForwardOutline} aria-hidden="true" />
+                Ver registro de invitados
+              </IonButton>
+              <IonButton type="button" expand="block" fill="outline" onClick={handleRegisterMore}>
+                <IonIcon slot="start" icon={personAddOutline} aria-hidden="true" />
+                Registrar más invitados
+              </IonButton>
+            </div>
           </div>
         </IonModal>
       </IonContent>

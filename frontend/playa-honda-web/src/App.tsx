@@ -10,11 +10,18 @@ import Dashboard from './pages/Dashboard';
 import Landing from './pages/Landing';
 import Links from './pages/Links';
 import LoginPage from './pages/Login';
+import ResetPasswordPage from './pages/ResetPassword';
+import MfaSetup from './pages/MfaSetup';
+import Privacy from './pages/Privacy';
 import { NewsForm, NewsList } from './pages/News';
 import Notifications from './pages/Notifications';
 import Properties from './pages/Properties';
 import Receipts from './pages/Receipts';
+import Reservations from './pages/Reservations';
+import Surveys from './pages/Surveys';
+import Payments from './pages/Payments';
 import Roles from './pages/Roles';
+import Services from './pages/Services';
 import Users from './pages/Users';
 import Visitors from './pages/Visitors';
 
@@ -64,6 +71,8 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/admin/login" element={<LoginPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/privacidad" element={<Privacy />} />
 
       <Route
         path="/admin"
@@ -103,6 +112,14 @@ function AppRoutes() {
           element={
             <RequirePermission codes={['receipts.read']}>
               <Receipts />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="servicios"
+          element={
+            <RequirePermission codes={['services.manage']}>
+              <Services />
             </RequirePermission>
           }
         />
@@ -179,6 +196,30 @@ function AppRoutes() {
           }
         />
         <Route
+          path="reservas"
+          element={
+            <RequirePermission codes={['reservations.manage']}>
+              <Reservations />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="encuestas"
+          element={
+            <RequirePermission codes={['surveys.manage']}>
+              <Surveys />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="pagos"
+          element={
+            <RequirePermission codes={['payments.manage']}>
+              <Payments />
+            </RequirePermission>
+          }
+        />
+        <Route
           path="comunicados"
           element={
             <RequirePermission codes={['news.read']}>
@@ -215,6 +256,14 @@ function AppRoutes() {
           element={
             <RequirePermission codes={['audit.read']}>
               <Audit />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="mfa"
+          element={
+            <RequirePermission codes={['admin.manage']}>
+              <MfaSetup />
             </RequirePermission>
           }
         />

@@ -29,6 +29,7 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/admin/vinculos', label: 'Vínculos', icon: '⇄', permissions: ['properties.manage'] },
       { to: '/admin/propiedades', label: 'Propiedades', icon: '⌂', permissions: ['properties.read'] },
       { to: '/admin/recibos', label: 'Recibos', icon: '▤', permissions: ['receipts.read'] },
+      { to: '/admin/servicios', label: 'Servicios (luz y agua)', icon: '◍', permissions: ['services.manage'] },
     ],
   },
   {
@@ -42,13 +43,18 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     title: 'Control de acceso',
-    items: [{ to: '/admin/invitados', label: 'Invitados', icon: '◫', permissions: ['visitors.read'] }],
+    items: [
+      { to: '/admin/invitados', label: 'Invitados', icon: '◫', permissions: ['visitors.read'] },
+      { to: '/admin/reservas', label: 'Reservas', icon: '◷', permissions: ['reservations.manage'] },
+    ],
   },
   {
     title: 'Comunicación',
     items: [
       { to: '/admin/comunicados', label: 'Comunicados', icon: '▣', permissions: ['news.read'] },
       { to: '/admin/notificaciones', label: 'Notificaciones', icon: '◔', permissions: ['notifications.manage'] },
+      { to: '/admin/encuestas', label: 'Encuestas', icon: '☑', permissions: ['surveys.manage'] },
+      { to: '/admin/pagos', label: 'Pagos', icon: 'S/', permissions: ['payments.manage'] },
     ],
   },
   {
@@ -56,6 +62,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/admin/roles', label: 'Roles y permisos', icon: '⚙', permissions: ['users.read'] },
       { to: '/admin/auditoria', label: 'Auditoría', icon: '≡', permissions: ['audit.read'] },
+      { to: '/admin/mfa', label: 'Seguridad MFA', icon: '⌾', permissions: ['admin.manage'] },
     ],
   },
 ];

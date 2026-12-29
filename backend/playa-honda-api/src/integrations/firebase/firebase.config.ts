@@ -6,6 +6,7 @@ export interface FirebaseConfig {
   projectId: string;
   clientEmail: string;
   privateKey: string;
+  serviceAccountJsonBase64: string;
 }
 
 function toBoolean(value: string | undefined): boolean {
@@ -23,6 +24,7 @@ export const firebaseConfig = registerAs(
     projectId: (process.env.FIREBASE_PROJECT_ID ?? '').trim(),
     clientEmail: (process.env.FIREBASE_CLIENT_EMAIL ?? '').trim(),
     privateKey: (process.env.FIREBASE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n').trim(),
+    serviceAccountJsonBase64: (process.env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64 ?? '').trim(),
   }),
 );
 

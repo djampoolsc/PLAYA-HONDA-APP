@@ -9,6 +9,7 @@ import {
   PageHeader,
   errorText,
 } from '../components/ui';
+import { useConfirm } from '../components/ConfirmProvider';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import type { PermissionItem, RoleItem } from '../lib/types';
@@ -35,6 +36,7 @@ function groupPermissions(permissions: PermissionItem[]): Array<{ module: string
 }
 
 export default function Roles() {
+  const confirm = useConfirm();
   const { hasPermission } = useAuth();
   const canManage = hasPermission('roles.manage');
 
@@ -159,7 +161,16 @@ export default function Roles() {
   };
 
   const removeRole = async (role: RoleItem) => {
-    if (!window.confirm(`¿Eliminar el rol ${role.name} (${role.code})?`)) return;
+    if (
+      !(await confirm({
+        title: 'Eliminar rol',
+        message: `¿Eliminar el rol ${role.name} (${role.code})?`,
+        confirmLabel: 'Eliminar',
+        danger: true,
+      }))
+    ) {
+      return;
+    }
     setNotice(null);
     setError(null);
     try {

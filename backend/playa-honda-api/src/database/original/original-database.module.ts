@@ -26,6 +26,7 @@ import { ORIGINAL_CONNECTION } from '../connection-names.js';
           username: db.username,
           password: db.password,
           database: db.database,
+          ssl: db.ssl,
           autoLoadEntities: false,
           entities: [],
           synchronize: false,

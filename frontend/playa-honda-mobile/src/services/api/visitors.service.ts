@@ -114,7 +114,7 @@ export const visitorsService = {
         method: 'POST',
         body: {
           fullName: input.fullName,
-          documentType: /^\d{8}$/.test(input.document) ? 'DNI' : 'CE',
+          documentType: input.documentType ?? (/^\d{8}$/.test(input.document) ? 'DNI' : 'CE'),
           documentNumber: input.document,
           visitDate: input.visitDate,
           guestsCount: input.guests,

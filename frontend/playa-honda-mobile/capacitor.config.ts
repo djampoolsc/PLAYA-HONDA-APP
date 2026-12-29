@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
+  appId: 'com.playalahonda.app',
   appName: 'Playa La Honda',
   webDir: 'dist',
 };

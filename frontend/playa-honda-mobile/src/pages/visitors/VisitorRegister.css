@@ -1,13 +1,292 @@
-/* ---- Formulario de registro ---------------------------------------------- */
+/* ---- Registro estilo WhatsApp -------------------------------------------- */
 
-.ph-visitor-time-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 12px;
+.ph-wa-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.ph-visitor-time-grid .ph-field {
+.ph-wa-bubble {
+  max-width: 92%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ph-text);
+}
+
+.ph-wa-bubble--in {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--ph-glass-border);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 6px 16px rgba(8, 24, 50, 0.06);
+}
+
+.ph-wa-bubble--example {
+  background: rgba(220, 248, 198, 0.72);
+  border-color: rgba(18, 140, 126, 0.18);
+}
+
+.ph-wa-bubble-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ph-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ph-wa-bubble-title ion-icon {
+  font-size: 16px;
+  color: #128c7e;
+}
+
+.ph-wa-example {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ph-text);
+}
+
+.ph-wa-example-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--ph-text-secondary);
+}
+
+.ph-wa-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--ph-glass-border);
+  box-shadow: 0 10px 24px rgba(8, 24, 50, 0.08);
+  backdrop-filter: var(--ph-glass-blur-sm);
+  -webkit-backdrop-filter: var(--ph-glass-blur-sm);
+}
+
+.ph-wa-composer ion-textarea.ph-wa-input {
+  flex: 1;
   min-width: 0;
+  min-height: 44px;
+  --background: transparent;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+  --color: var(--ph-text);
+  --placeholder-color: var(--ph-text-tertiary);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.ph-wa-send {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #ffffff;
+  font-size: 21px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(18, 140, 126, 0.32);
+  transition:
+    transform 0.16s ease,
+    opacity 0.16s ease;
+}
+
+.ph-wa-send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.ph-wa-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+.ph-wa-send ion-spinner {
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+}
+
+/* ---- Vista previa de lo detectado ---------------------------------------- */
+
+.ph-wa-preview {
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--ph-glass-border);
+  backdrop-filter: var(--ph-glass-blur-sm);
+  -webkit-backdrop-filter: var(--ph-glass-blur-sm);
+}
+
+.ph-wa-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ph-wa-preview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ph-text);
+}
+
+.ph-wa-preview-title ion-icon {
+  font-size: 17px;
+  color: var(--ph-turquoise-500, #0e8f8f);
+}
+
+.ph-wa-preview-removed {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ph-text-tertiary);
+}
+
+.ph-wa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ph-wa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 35, 76, 0.07);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ph-text);
+}
+
+.ph-wa-chip ion-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--ph-text-secondary);
+}
+
+.ph-wa-chip--ok {
+  background: rgba(220, 252, 231, 0.9);
+  color: #166534;
+}
+
+.ph-wa-chip--ok ion-icon {
+  color: #166534;
+}
+
+.ph-wa-empty {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ph-text-secondary);
+}
+
+.ph-wa-guest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ph-wa-guest-list--modal {
+  max-height: 220px;
+  margin-bottom: 12px;
+}
+
+.ph-wa-guest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(16, 35, 63, 0.06);
+}
+
+.ph-wa-guest-index {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(15, 35, 76, 0.08);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ph-text-secondary);
+}
+
+.ph-wa-guest-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ph-wa-guest-name {
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ph-text);
+}
+
+.ph-wa-guest-doc {
+  font-size: 0.72rem;
+  color: var(--ph-text-secondary);
+}
+
+.ph-wa-guest-remove {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--ph-text-tertiary);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ph-wa-guest-remove:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ph-wa-hint {
+  margin: 12px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ph-text-secondary);
 }
 
 /* ---- Modal de confirmación ----------------------------------------------- */
@@ -18,8 +297,4 @@
 
 .ph-visitor-success .ph-modal-text {
   margin-bottom: 12px;
-}
-
-.ph-visitor-success .ph-qr-panel {
-  margin-bottom: 0;
 }

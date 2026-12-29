@@ -23,7 +23,37 @@ export interface PushSendResult {
   errorMessage?: string;
 }
 
+interface ServiceAccount {
+  projectId: string;
+  clientEmail: string;
+  privateKey: string;
+}
+
 const MAX_ERROR_LENGTH = 500;
+
+function parseServiceAccount(value: string): ServiceAccount | null {
+  try {
+    const parsed = JSON.parse(Buffer.from(value, 'base64').toString('utf8')) as {
+      project_id?: unknown;
+      client_email?: unknown;
+      private_key?: unknown;
+    };
+    if (
+      typeof parsed.project_id !== 'string' ||
+      typeof parsed.client_email !== 'string' ||
+      typeof parsed.private_key !== 'string'
+    ) {
+      return null;
+    }
+    return {
+      projectId: parsed.project_id,
+      clientEmail: parsed.client_email,
+      privateKey: parsed.private_key.replace(/\\n/g, '\n'),
+    };
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Cliente de Firebase Cloud Messaging. Si Firebase no está habilitado o
@@ -55,7 +85,12 @@ export class FirebaseService implements OnModuleInit {
 
   getStatus(): FirebaseStatus {
     const config = getFirebaseConfig(this.configService);
-    const configured = Boolean(config.projectId && config.clientEmail && config.privateKey);
+    const serviceAccount = config.serviceAccountJsonBase64
+      ? parseServiceAccount(config.serviceAccountJsonBase64)
+      : null;
+    const configured = Boolean(
+      serviceAccount || (config.projectId && config.clientEmail && config.privateKey),
+    );
     return { enabled: config.enabled, configured: config.enabled && configured };
   }
 
@@ -146,15 +181,20 @@ export class FirebaseService implements OnModuleInit {
       const { cert, getApps, initializeApp } = await import('firebase-admin/app');
       const { getMessaging } = await import('firebase-admin/messaging');
       const existingApps = getApps();
+      const serviceAccount = config.serviceAccountJsonBase64
+        ? parseServiceAccount(config.serviceAccountJsonBase64)
+        : null;
       const app =
         existingApps.length > 0
           ? existingApps[0]
           : initializeApp({
-              credential: cert({
-                projectId: config.projectId,
-                clientEmail: config.clientEmail,
-                privateKey: config.privateKey,
-              }),
+              credential: cert(
+                serviceAccount ?? {
+                  projectId: config.projectId,
+                  clientEmail: config.clientEmail,
+                  privateKey: config.privateKey,
+                },
+              ),
             });
       if (!app) {
         return null;

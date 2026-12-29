@@ -4,7 +4,12 @@ import { buildTextPdf } from './pdf';
 import type { PdfLine } from './pdf';
 
 /** Genera el PDF simulado de un recibo. */
-export function buildReceiptPdf(receipt: Receipt, ownerName: string, propertyNumber: string): Blob {
+export function buildReceiptPdf(
+  receipt: Receipt,
+  ownerName: string,
+  propertyNumber: string,
+  isDemo = false,
+): Blob {
   const symbol = receipt.currency === 'USD' ? 'US$' : 'S/';
   const lines: PdfLine[] = [
     { text: 'CONDOMINIO PLAYA LA HONDA', size: 18, bold: true, gapBefore: 8 },
@@ -28,8 +33,14 @@ export function buildReceiptPdf(receipt: Receipt, ownerName: string, propertyNum
     { text: receipt.concept, gapBefore: 4 },
     { text: `Importe: ${symbol} ${receipt.amount.toFixed(2)}`, bold: true, size: 13, gapBefore: 14 },
     { text: `Estado: ${receipt.status.toUpperCase()}`, bold: true, gapBefore: 10 },
-    { text: 'Documento de demostracion. No tiene validez de pago.', size: 9, gapBefore: 36 },
   );
+  if (isDemo) {
+    lines.push({
+      text: 'Documento de demostracion. No tiene validez de pago.',
+      size: 9,
+      gapBefore: 36,
+    });
+  }
 
   return buildTextPdf(lines);
 }

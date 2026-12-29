@@ -1,44 +1,90 @@
 import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
-import { gridOutline, homeOutline, personOutline } from 'ionicons/icons';
+import { gridOutline, homeOutline, personOutline, qrCodeOutline } from 'ionicons/icons';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 
-import ComplaintRegister from '../../pages/complaints/ComplaintRegister';
-import Complaints from '../../pages/complaints/Complaints';
-import Dashboard from '../../pages/home/Dashboard';
-import IncidentRegister from '../../pages/incidents/IncidentRegister';
-import Incidents from '../../pages/incidents/Incidents';
-import News from '../../pages/news/News';
-import NewsDetail from '../../pages/news/NewsDetail';
-import ObservationRegister from '../../pages/observations/ObservationRegister';
-import Observations from '../../pages/observations/Observations';
-import Profile from '../../pages/profile/Profile';
-import Property from '../../pages/property/Property';
-import ReceiptDetail from '../../pages/receipts/ReceiptDetail';
-import Receipts from '../../pages/receipts/Receipts';
-import Services from '../../pages/services/Services';
-import SuggestionRegister from '../../pages/suggestions/SuggestionRegister';
-import Suggestions from '../../pages/suggestions/Suggestions';
-import VisitorRegister from '../../pages/visitors/VisitorRegister';
-import Visitors from '../../pages/visitors/Visitors';
+import { useAuth } from '../../hooks/useAuth';
+import { canRecordReadings, isReadingStaff } from '../../utils/access';
 import './AppTabs.css';
+
+const ComplaintRegister = lazy(() => import('../../pages/complaints/ComplaintRegister'));
+const Complaints = lazy(() => import('../../pages/complaints/Complaints'));
+const Dashboard = lazy(() => import('../../pages/home/Dashboard'));
+const IncidentRegister = lazy(() => import('../../pages/incidents/IncidentRegister'));
+const Incidents = lazy(() => import('../../pages/incidents/Incidents'));
+const News = lazy(() => import('../../pages/news/News'));
+const NewsDetail = lazy(() => import('../../pages/news/NewsDetail'));
+const ObservationRegister = lazy(() => import('../../pages/observations/ObservationRegister'));
+const Observations = lazy(() => import('../../pages/observations/Observations'));
+const Profile = lazy(() => import('../../pages/profile/Profile'));
+const Help = lazy(() => import('../../pages/profile/Help'));
+const Property = lazy(() => import('../../pages/property/Property'));
+const ReceiptDetail = lazy(() => import('../../pages/receipts/ReceiptDetail'));
+const Receipts = lazy(() => import('../../pages/receipts/Receipts'));
+const ReadingScan = lazy(() => import('../../pages/services/ReadingScan'));
+const Services = lazy(() => import('../../pages/services/Services'));
+const SuggestionRegister = lazy(() => import('../../pages/suggestions/SuggestionRegister'));
+const Suggestions = lazy(() => import('../../pages/suggestions/Suggestions'));
+const VisitorRegister = lazy(() => import('../../pages/visitors/VisitorRegister'));
+const Visitors = lazy(() => import('../../pages/visitors/Visitors'));
+const Reservations = lazy(() => import('../../pages/reservations/Reservations'));
+const Surveys = lazy(() => import('../../pages/surveys/Surveys'));
+const Payments = lazy(() => import('../../pages/payments/Payments'));
 
 /**
  * Navegación principal de la aplicación.
- * La barra inferior tiene tres pestañas: Servicios, Inicio y Perfil.
- * El resto de módulos se abre desde los accesos rápidos o desde Perfil.
+ * El personal de lecturas (STAFF) solo ve el escáner de medidores y su perfil.
+ * Los propietarios y demás roles ven los módulos normales, sin el registro de lecturas.
  * Todas las rutas privadas viven en el IonRouterOutlet dentro de IonTabs,
  * por eso la barra inferior se mantiene visible en las subpantallas.
  */
 const AppTabs: React.FC = () => {
+  const { user } = useAuth();
+  const staffMode = isReadingStaff(user);
+  const allowReading = canRecordReadings(user);
+
+  if (staffMode) {
+    return (
+      <IonTabs>
+        <Suspense fallback={null}>
+        <IonRouterOutlet>
+          <Route index element={<Navigate to="/services/reading" replace />} />
+          <Route path="services/reading" element={<ReadingScan />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="help" element={<Help />} />
+          <Route path="*" element={<Navigate to="/services/reading" replace />} />
+        </IonRouterOutlet>
+        </Suspense>
+
+        <IonTabBar slot="bottom" className="ph-tab-bar">
+          <IonTabButton tab="reading" href="/services/reading" className="ph-tab-button">
+            <IonIcon icon={qrCodeOutline} aria-hidden="true" />
+            <IonLabel>Lecturas</IonLabel>
+          </IonTabButton>
+          <IonTabButton tab="profile" href="/profile" className="ph-tab-button">
+            <IonIcon icon={personOutline} aria-hidden="true" />
+            <IonLabel>Perfil</IonLabel>
+          </IonTabButton>
+        </IonTabBar>
+      </IonTabs>
+    );
+  }
+
   return (
     <IonTabs>
+      <Suspense fallback={null}>
       <IonRouterOutlet>
         <Route index element={<Navigate to="/home" replace />} />
 
         {/* Pestañas principales */}
         <Route path="home" element={<Dashboard />} />
         <Route path="services" element={<Services />} />
+        <Route
+          path="services/reading"
+          element={allowReading ? <ReadingScan /> : <Navigate to="/home" replace />}
+        />
         <Route path="profile" element={<Profile />} />
+        <Route path="help" element={<Help />} />
 
         {/* Subpantallas y módulos */}
         <Route path="property" element={<Property />} />
@@ -48,6 +94,9 @@ const AppTabs: React.FC = () => {
         <Route path="receipts/:id" element={<ReceiptDetail />} />
         <Route path="visitors" element={<Visitors />} />
         <Route path="visitors/register" element={<VisitorRegister />} />
+        <Route path="reservations" element={<Reservations />} />
+        <Route path="surveys" element={<Surveys />} />
+        <Route path="payments" element={<Payments />} />
         <Route path="complaints" element={<Complaints />} />
         <Route path="complaints/new" element={<ComplaintRegister />} />
         <Route path="observations" element={<Observations />} />
@@ -59,6 +108,7 @@ const AppTabs: React.FC = () => {
 
         <Route path="*" element={<Navigate to="/home" replace />} />
       </IonRouterOutlet>
+      </Suspense>
 
       <IonTabBar slot="bottom" className="ph-tab-bar">
         <IonTabButton tab="services" href="/services" className="ph-tab-button">

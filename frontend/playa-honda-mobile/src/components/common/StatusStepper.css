@@ -1,0 +1,52 @@
+.ph-status-stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.ph-status-step {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--ph-text-muted);
+  text-align: center;
+}
+
+.ph-status-step-dot {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 2px solid var(--ph-border);
+  border-radius: 50%;
+  background: var(--ph-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ph-status-step-label {
+  max-width: 84px;
+  font-size: 0.68rem;
+  line-height: 1.15;
+}
+
+.ph-status-step.is-complete .ph-status-step-dot {
+  border-color: var(--ph-success);
+  background: var(--ph-success);
+  color: #fff;
+}
+
+.ph-status-step.is-active .ph-status-step-dot {
+  border-color: var(--ph-turquoise-600);
+  background: var(--ph-turquoise-600);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(20, 142, 160, 0.12);
+}
+
+.ph-status-step.is-active .ph-status-step-label {
+  color: var(--ph-text);
+  font-weight: 700;
+}

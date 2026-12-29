@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { DataSource } from 'typeorm';
@@ -18,6 +18,19 @@ function toPort(value: string | undefined): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 3306;
 }
 
+function buildSsl(): { minVersion: 'TLSv1.2'; rejectUnauthorized: boolean; ca?: string } | undefined {
+  const raw = process.env.DB_SSL?.trim().toLowerCase();
+  if (!raw || !['true', '1', 'yes', 'si', 'sí'].includes(raw)) {
+    return undefined;
+  }
+  const caPath = process.env.DB_SSL_CA_PATH?.trim();
+  return {
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true,
+    ...(caPath ? { ca: readFileSync(resolve(caPath), 'utf8') } : {}),
+  };
+}
+
 const dataSource = new DataSource({
   type: 'mysql',
   host: process.env.DB_APP_HOST ?? '127.0.0.1',
@@ -25,6 +38,7 @@ const dataSource = new DataSource({
   username: process.env.DB_APP_USER ?? '',
   password: process.env.DB_APP_PASSWORD ?? '',
   database: process.env.DB_APP_NAME ?? 'playa_honda_app',
+  ssl: buildSsl(),
   entities: [join(import.meta.dirname, 'entities', '*.entity.js')],
   migrations: [join(import.meta.dirname, 'migrations', '*.js')],
   synchronize: false,

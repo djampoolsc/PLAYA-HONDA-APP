@@ -7,6 +7,7 @@ import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import { receiptsService } from '../../services/api/receipts.service';
+import { API_CONFIG } from '../../services/api/client';
 import type { Receipt } from '../../types/receipt';
 import { formatCurrency, formatShortDate, getFullName } from '../../utils/format';
 import { downloadBlob } from '../../utils/pdf';
@@ -61,10 +62,17 @@ const ReceiptDetail: React.FC = () => {
     if (!receipt || !user) {
       return;
     }
-    const blob = buildReceiptPdf(receipt, getFullName(user), user.propertyNumber);
+    const blob = buildReceiptPdf(
+      receipt,
+      getFullName(user),
+      user.propertyNumber,
+      API_CONFIG.mode === 'mock',
+    );
     downloadBlob(blob, `${receipt.number}.pdf`);
     void presentToast({
-      message: 'PDF descargado (demostración).',
+      message: API_CONFIG.mode === 'mock'
+        ? 'PDF descargado (demostración).'
+        : 'PDF descargado.',
       duration: 1800,
       position: 'top',
       cssClass: 'ph-toast',
@@ -248,7 +256,9 @@ const ReceiptDetail: React.FC = () => {
                 </div>
 
                 <span className={`ph-badge ph-badge--${meta.tone} ph-doc-badge`}>{meta.label}</span>
-                <p className="ph-doc-note">Documento de demostración. No tiene validez de pago.</p>
+                {API_CONFIG.mode === 'mock' && (
+                  <p className="ph-doc-note">Documento de demostración. No tiene validez de pago.</p>
+                )}
               </div>
             </div>
 

@@ -1,4 +1,9 @@
-import { createHash, randomBytes } from 'node:crypto';
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+} from 'node:crypto';
 
 import {
   BadRequestException,
@@ -14,6 +19,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import argon2 from 'argon2';
+import { generateSecret, generateURI, verify } from 'otplib';
 import { DataSource, IsNull, Repository } from 'typeorm';
 
 import { ROLE_CODES } from '../../common/constants/access-control.constants.js';
@@ -30,6 +36,7 @@ import {
   UserStatus,
 } from '../../database/app/entities/enums.js';
 import { PasswordResetToken } from '../../database/app/entities/password-reset-token.entity.js';
+import { Device } from '../../database/app/entities/device.entity.js';
 import { PropertyLink } from '../../database/app/entities/property-link.entity.js';
 import { Role } from '../../database/app/entities/role.entity.js';
 import { Session } from '../../database/app/entities/session.entity.js';
@@ -50,6 +57,7 @@ import type { ResetPasswordDto } from './dto/reset-password.dto.js';
 
 const ARGON2_OPTIONS = { type: argon2.argon2id } as const;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const MFA_RECOVERY_COUNT = 10;
 
 interface VerifiedProperty {
   originalOwnerId: number;
@@ -75,8 +83,49 @@ export interface AuthProfile {
   permissions: string[];
 }
 
+export interface AuthSessionDto {
+  id: string;
+  current: boolean;
+  device: string;
+  ipAddress: string | null;
+  createdAt: Date;
+  lastUsedAt: Date | null;
+  expiresAt: Date;
+}
+
 function sha256Hex(value: string): string {
   return createHash('sha256').update(value).digest('hex');
+}
+
+function mfaKey(configService: ConfigService): Buffer {
+  const secret =
+    process.env.MFA_ENCRYPTION_KEY?.trim() ||
+    getAuthConfig(configService).accessSecret;
+  return createHash('sha256').update(secret).digest();
+}
+
+function encryptMfaSecret(configService: ConfigService, secret: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', mfaKey(configService), iv);
+  const encrypted = Buffer.concat([cipher.update(secret, 'utf8'), cipher.final()]);
+  return `${iv.toString('base64url')}:${cipher.getAuthTag().toString('base64url')}:${encrypted.toString('base64url')}`;
+}
+
+function decryptMfaSecret(configService: ConfigService, value: string): string {
+  const [ivPart, tagPart, encryptedPart] = value.split(':');
+  if (!ivPart || !tagPart || !encryptedPart) {
+    throw new Error('Secreto MFA inválido.');
+  }
+  const decipher = createDecipheriv(
+    'aes-256-gcm',
+    mfaKey(configService),
+    Buffer.from(ivPart, 'base64url'),
+  );
+  decipher.setAuthTag(Buffer.from(tagPart, 'base64url'));
+  return Buffer.concat([
+    decipher.update(Buffer.from(encryptedPart, 'base64url')),
+    decipher.final(),
+  ]).toString('utf8');
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
@@ -246,6 +295,27 @@ export class AuthService implements OnModuleInit {
 
       if (user.status === UserStatus.PENDING) {
         throw new ForbiddenException('Tu cuenta está pendiente de aprobación.');
+      }
+
+      if (user.mfaEnabled) {
+        if (!dto.otp) {
+          throw new UnauthorizedException('MFA_REQUIRED');
+        }
+        const secret = decryptMfaSecret(this.configService, user.mfaSecretEncrypted ?? '');
+        const otpResult = await verify({ secret, token: dto.otp.trim() });
+        const recoveryIndex = user.mfaRecoveryCodesHash?.findIndex(
+          (hash) => hash === sha256Hex(dto.otp!.trim()),
+        ) ?? -1;
+        if (!otpResult.valid && recoveryIndex < 0) {
+          throw new UnauthorizedException('Código MFA inválido.');
+        }
+        if (recoveryIndex >= 0 && user.mfaRecoveryCodesHash) {
+          const next = [...user.mfaRecoveryCodesHash];
+          next.splice(recoveryIndex, 1);
+          await this.usersRepository.update(user.id, {
+            mfaRecoveryCodesHash: next,
+          });
+        }
       }
       throw new ForbiddenException('Tu cuenta no está activa. Consulta con administración.');
     }
@@ -422,6 +492,88 @@ export class AuthService implements OnModuleInit {
     return null;
   }
 
+  async setupMfa(user: AuthenticatedUser): Promise<{ secret: string; uri: string }> {
+    const secret = generateSecret();
+    const uri = generateURI({
+      issuer: 'Playa La Honda',
+      label: user.email,
+      secret,
+    });
+    await this.usersRepository.update(user.id, {
+      mfaSecretEncrypted: encryptMfaSecret(this.configService, secret),
+      mfaEnabled: false,
+    });
+    return { secret, uri };
+  }
+
+  async enableMfa(
+    user: AuthenticatedUser,
+    otp: string,
+  ): Promise<{ recoveryCodes: string[] }> {
+    const record = await this.usersRepository.findOne({ where: { id: user.id } });
+    if (!record?.mfaSecretEncrypted) {
+      throw new BadRequestException('Primero configura MFA.');
+    }
+    const secret = decryptMfaSecret(this.configService, record.mfaSecretEncrypted);
+    const result = await verify({ secret, token: otp.trim() });
+    if (!result.valid) {
+      throw new BadRequestException('Código MFA inválido.');
+    }
+    const recoveryCodes = Array.from({ length: MFA_RECOVERY_COUNT }, () =>
+      randomBytes(5).toString('hex').toUpperCase(),
+    );
+    await this.usersRepository.update(user.id, {
+      mfaEnabled: true,
+      mfaRecoveryCodesHash: recoveryCodes.map(sha256Hex),
+    });
+    return { recoveryCodes };
+  }
+
+  async listSessions(user: AuthenticatedUser): Promise<AuthSessionDto[]> {
+    const now = new Date();
+    const sessions = await this.sessionsRepository.find({
+      where: {
+        userId: user.id,
+        revokedAt: IsNull(),
+      },
+      order: { lastUsedAt: 'DESC', createdAt: 'DESC' },
+    });
+    return sessions
+      .filter((session) => session.expiresAt.getTime() > now.getTime())
+      .map((session) => ({
+        id: session.id,
+        current: session.id === user.sessionId,
+        device: session.userAgent?.trim() || 'Dispositivo desconocido',
+        ipAddress: session.ipAddress,
+        createdAt: session.createdAt,
+        lastUsedAt: session.lastUsedAt,
+        expiresAt: session.expiresAt,
+      }));
+  }
+
+  async revokeSession(user: AuthenticatedUser, sessionId: string): Promise<null> {
+    const result = await this.sessionsRepository.update(
+      {
+        id: sessionId,
+        userId: user.id,
+        revokedAt: IsNull(),
+      },
+      { revokedAt: new Date() },
+    );
+    if (result.affected !== 1) {
+      throw new UnauthorizedException('La sesión no existe o ya fue cerrada.');
+    }
+    return null;
+  }
+
+  async revokeAllSessions(user: AuthenticatedUser): Promise<null> {
+    await this.sessionsRepository.update(
+      { userId: user.id, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
+    return null;
+  }
+
   async forgotPassword(dto: ForgotPasswordDto, context?: RequestContext): Promise<null> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.usersRepository.findOne({ where: { email } });
@@ -439,8 +591,8 @@ export class AuthService implements OnModuleInit {
         }),
       );
 
-      // El envío del token por correo se integrará más adelante.
-      // El token en claro nunca se guarda, se devuelve ni se escribe en los logs.
+      await this.sendPasswordResetEmail(user.email, rawToken);
+
       await this.auditService.record({
         userId: user.id,
         action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_REQUESTED,
@@ -520,6 +672,117 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  async exportData(user: AuthenticatedUser): Promise<Record<string, unknown>> {
+    const [profile, propertyLinks, complaints, observations, suggestions, incidents, visitors, reservations, surveyResponses, payments] =
+      await Promise.all([
+        this.dataSource.query(
+          `SELECT id, first_name, last_name, dni, email, phone, status, last_login_at, created_at FROM users WHERE id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, original_owner_id, original_property_code, status, created_at FROM property_links WHERE user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, category, subject, description, status, created_at FROM complaints WHERE user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, category, description, location, status, created_at FROM observations WHERE user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, category, subject, description, status, created_at FROM suggestions WHERE user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, type, title, description, location, occurred_at, priority, status, created_at FROM incidents WHERE reported_by_user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, full_name, document_type, document_number, visit_date, guests_count, observations, status, created_at FROM visitors WHERE registered_by_user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, area_code, start_at, end_at, guests_count, notes, status, created_at FROM reservations WHERE user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT survey_id, answers, created_at FROM survey_responses WHERE user_id = ?`,
+          [user.id],
+        ),
+        this.dataSource.query(
+          `SELECT id, receipt_reference, amount, currency, provider, status, paid_at, verified_at, notes, created_at FROM payments WHERE user_id = ?`,
+          [user.id],
+        ),
+      ]);
+    return {
+      exportedAt: new Date().toISOString(),
+      profile: profile[0] ?? null,
+      propertyLinks,
+      complaints,
+      observations,
+      suggestions,
+      incidents,
+      visitors,
+      reservations,
+      surveyResponses,
+      payments,
+    };
+  }
+
+  async deleteAccount(
+    user: AuthenticatedUser,
+    password: string,
+    context?: RequestContext,
+  ): Promise<null> {
+    const record = await this.usersRepository.findOne({ where: { id: user.id } });
+    if (!record) {
+      throw new UnauthorizedException('Cuenta no encontrada.');
+    }
+    const valid = await this.verifyPassword(record.passwordHash, password);
+    if (!valid) {
+      throw new UnauthorizedException('Contraseña inválida.');
+    }
+    const now = new Date();
+    const randomPassword = await argon2.hash(randomBytes(32).toString('hex'), ARGON2_OPTIONS);
+    await this.dataSource.transaction(async (manager) => {
+      await manager.update(User, user.id, {
+        firstName: 'Cuenta',
+        lastName: 'Eliminada',
+        dni: null,
+        email: `deleted-${user.id}-${randomBytes(6).toString('hex')}@deleted.invalid`,
+        phone: null,
+        passwordHash: randomPassword,
+        status: UserStatus.REJECTED,
+        lastLoginAt: null,
+      });
+      await manager.update(
+        PropertyLink,
+        { userId: user.id, status: PropertyLinkStatus.VERIFIED },
+        { status: PropertyLinkStatus.REVOKED, reviewedAt: now, rejectionReason: 'Cuenta eliminada.' },
+      );
+      await manager.update(
+        Session,
+        { userId: user.id, revokedAt: IsNull() },
+        { revokedAt: now },
+      );
+      await manager.delete(Device, { userId: user.id });
+      await manager.delete(PasswordResetToken, { userId: user.id });
+      await this.auditService.record({
+        userId: user.id,
+        action: AUDIT_ACTIONS.AUTH_LOGOUT,
+        module: 'auth',
+        entityType: 'User',
+        entityId: user.id,
+        description: 'Cuenta anonimizada y cerrada',
+        context,
+        manager,
+      });
+    });
+    return null;
+  }
+
   /** Usado por JwtAuthGuard en cada petición autenticada. */
   async resolveAuthenticatedUser(
     sessionId: string,
@@ -584,6 +847,45 @@ export class AuthService implements OnModuleInit {
       originalOwnerId: property.ownerId,
       originalPropertyCode: property.propertyCode,
     };
+  }
+
+  private async sendPasswordResetEmail(email: string, rawToken: string): Promise<void> {
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const from = process.env.EMAIL_FROM?.trim();
+    const appUrl = process.env.APP_PUBLIC_URL?.trim();
+    if (!apiKey || !from || !appUrl) {
+      return;
+    }
+
+    const resetUrl = `${appUrl.replace(/\/+$/, '')}/reset-password?token=${encodeURIComponent(rawToken)}`;
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [email],
+          subject: 'Recupera tu contraseña - Playa La Honda',
+          html: `
+            <p>Solicitaste restablecer tu contraseña en Playa La Honda.</p>
+            <p><a href="${resetUrl}">Restablecer contraseña</a></p>
+            <p>Este enlace vence en una hora. Si no solicitaste el cambio, ignora este correo.</p>
+          `,
+        }),
+      });
+      if (!response.ok) {
+        this.logger.error('No se pudo entregar el correo de recuperación', {
+          status: response.status,
+        });
+      }
+    } catch (error) {
+      this.logger.error('Error al conectar con el proveedor de correo', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   private async hashPassword(password: string): Promise<string> {

@@ -27,10 +27,11 @@ import { Link } from 'react-router-dom';
 
 import Avatar from '../../components/common/Avatar';
 import BrandLogo from '../../components/common/BrandLogo';
-import { MOCK_NOTIFICATIONS } from '../../data/mock/notifications';
+import Skeleton from '../../components/common/Skeleton';
 import { QUICK_ACCESS } from '../../data/navigation';
 import { useAuth } from '../../hooks/useAuth';
 import { incidentsService } from '../../services/api/incidents.service';
+import { notificationsService } from '../../services/api/notifications.service';
 import { newsService } from '../../services/api/news.service';
 import { receiptsService } from '../../services/api/receipts.service';
 import type { NewsItem } from '../../types/news';
@@ -54,16 +55,25 @@ const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const router = useIonRouter();
 
-  const [notifications, setNotifications] = useState<AppNotification[]>(() =>
-    MOCK_NOTIFICATIONS.map((notification) => ({ ...notification })),
-  );
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [news, setNews] = useState<NewsItem[]>([]);
+  const [loadingReceipts, setLoadingReceipts] = useState(true);
+  const [loadingNews, setLoadingNews] = useState(true);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    notificationsService
+      .getNotifications()
+      .then((data) => {
+        if (active) setNotifications(data);
+      })
+      .catch(() => {
+        if (active) setNotifications([]);
+      });
     receiptsService
       .getReceipts()
       .then((data) => {
@@ -71,8 +81,13 @@ const Dashboard: React.FC = () => {
           setReceipts(data);
         }
       })
-      .catch(() => {
-        // Si falla la carga, las tarjetas muestran los valores en cero.
+      .catch((error: unknown) => {
+        if (active) {
+          setDashboardError(error instanceof Error ? error.message : 'No se pudo cargar el resumen.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingReceipts(false);
       });
     newsService
       .getNews()
@@ -82,7 +97,10 @@ const Dashboard: React.FC = () => {
         }
       })
       .catch(() => {
-        // Si falla la carga, la sección de noticias queda vacía.
+        if (active) setDashboardError('No se pudieron cargar las noticias.');
+      })
+      .finally(() => {
+        if (active) setLoadingNews(false);
       });
     return () => {
       active = false;
@@ -105,6 +123,7 @@ const Dashboard: React.FC = () => {
 
   const openNotification = (notification: AppNotification) => {
     setNotifications((prev) => prev.map((item) => (item.id === notification.id ? { ...item, read: true } : item)));
+    void notificationsService.markRead(notification.id);
     setNotificationsOpen(false);
     if (notification.link) {
       router.push(notification.link, 'forward', 'push');
@@ -113,6 +132,9 @@ const Dashboard: React.FC = () => {
 
   const markAllAsRead = () => {
     setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
+    for (const notification of notifications.filter((item) => !item.read)) {
+      void notificationsService.markRead(notification.id);
+    }
   };
 
   const renderNotificationRow = (notification: AppNotification) => (
@@ -181,6 +203,13 @@ const Dashboard: React.FC = () => {
             {formatLongDate()}
           </p>
 
+          {dashboardError && (
+            <div className="ph-alert ph-alert--error" role="alert">
+              <IonIcon icon={alertCircleOutline} aria-hidden="true" />
+              <span>{dashboardError}</span>
+            </div>
+          )}
+
           {/* Accesos rápidos */}
           <section className="ph-section" aria-labelledby="quick-access-title">
             <div className="ph-section-header">
@@ -226,7 +255,9 @@ const Dashboard: React.FC = () => {
                   <IonIcon className="ph-summary-arrow" icon={chevronForwardOutline} aria-hidden="true" />
                 </span>
                 <span className="ph-summary-label">Recibos pendientes</span>
-                <span className="ph-summary-value">{formatCurrency(receiptSummary.totalPending)}</span>
+                <span className="ph-summary-value">
+                  {loadingReceipts ? <Skeleton width="88px" height="28px" /> : formatCurrency(receiptSummary.totalPending)}
+                </span>
                 <span className="ph-summary-meta">{pendingMeta}</span>
                 {receiptSummary.overdueCount > 0 && (
                   <span className="ph-badge ph-badge--warning ph-summary-badge">
@@ -250,7 +281,15 @@ const Dashboard: React.FC = () => {
               </Link>
             </div>
             <div className="ph-card ph-list-card">
-              {latestNews.map((item) => {
+              {loadingNews ? (
+                <div className="ph-list-row">
+                  <div className="ph-list-main">
+                    <Skeleton width="42%" height="12px" />
+                    <Skeleton width="88%" height="18px" />
+                    <Skeleton width="72%" height="12px" />
+                  </div>
+                </div>
+              ) : latestNews.map((item) => {
                 const category = NEWS_CATEGORY_META[item.category];
                 return (
                   <button

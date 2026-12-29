@@ -14,6 +14,7 @@ import {
 } from '../components/ui';
 import { apiRequest, type Paginated } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useConfirm } from '../components/ConfirmProvider';
 import { formatDate, formatDateTime, formatTime, labelStatus } from '../lib/format';
 import type { VisitorItem } from '../lib/types';
 
@@ -25,6 +26,7 @@ interface QrResult {
 }
 
 export default function Visitors() {
+  const confirm = useConfirm();
   const { hasPermission } = useAuth();
   const canManage = hasPermission('visitors.manage');
   const canValidate = hasPermission('visitors.validate', 'visitors.manage');
@@ -73,7 +75,17 @@ export default function Visitors() {
     action: 'authorize' | 'reject' | 'cancel',
     message: string,
   ) => {
-    if (action !== 'authorize' && !window.confirm(`${message} ¿Continuar?`)) return;
+    if (
+      action !== 'authorize' &&
+      !(await confirm({
+        title: 'Confirmar acción',
+        message: `${message} ¿Continuar?`,
+        confirmLabel: 'Continuar',
+        danger: action === 'reject' || action === 'cancel',
+      }))
+    ) {
+      return;
+    }
     setNotice(null);
     setError(null);
     setBusyId(visitor.id);

@@ -140,6 +140,19 @@ export async function runSeeds(dataSource: DataSource): Promise<SeedSummary> {
           summary.rolePermissions += 1;
         }
       }
+
+      // Quita permisos que ya no pertenecen al rol según la configuración actual.
+      const rolePermissions = await manager.find(RolePermission, { where: { roleId: role.id } });
+      const wantedPermissionIds = new Set(
+        wanted
+          .map((code) => permissionByCode.get(code)?.id)
+          .filter((id): id is number => id !== undefined),
+      );
+      for (const rolePermission of rolePermissions) {
+        if (!wantedPermissionIds.has(rolePermission.permissionId)) {
+          await manager.remove(rolePermission);
+        }
+      }
     }
 
     const userByEmail = new Map<string, User>();

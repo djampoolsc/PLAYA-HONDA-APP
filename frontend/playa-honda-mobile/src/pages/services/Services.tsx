@@ -15,6 +15,7 @@ import {
   arrowUpOutline,
   closeOutline,
   informationCircleOutline,
+  qrCodeOutline,
   timeOutline,
 } from 'ionicons/icons';
 import { useEffect, useMemo, useState } from 'react';
@@ -22,9 +23,11 @@ import { useEffect, useMemo, useState } from 'react';
 import ConsumptionChart from '../../components/charts/ConsumptionChart';
 import EmptyState from '../../components/common/EmptyState';
 import PageHeader from '../../components/layout/PageHeader';
+import { useAuth } from '../../hooks/useAuth';
 import { API_CONFIG } from '../../services/api/client';
 import { servicesService } from '../../services/api/services.service';
 import type { UtilityReading, UtilityType } from '../../types/utility';
+import { canRecordReadings } from '../../utils/access';
 import { formatShortDate } from '../../utils/format';
 import { computeIndicators, getConsumption, READING_STATUS_META, UTILITY_META } from '../../utils/utilities';
 import './Services.css';
@@ -32,6 +35,8 @@ import './Services.css';
 const UTILITIES: UtilityType[] = ['water', 'electricity'];
 
 const Services: React.FC = () => {
+  const { user } = useAuth();
+  const canRecord = canRecordReadings(user);
   const [readings, setReadings] = useState<UtilityReading[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +163,13 @@ const Services: React.FC = () => {
               <strong>Datos de demostración.</strong> Las lecturas son ficticias y sirven para probar la aplicación.
             </span>
           </div>
+        )}
+
+        {canRecord && (
+          <IonButton type="button" expand="block" routerLink="/services/reading" className="ph-services-record-button">
+            <IonIcon slot="start" icon={qrCodeOutline} aria-hidden="true" />
+            Registrar lectura con QR
+          </IonButton>
         )}
 
         {/* Selector Agua / Electricidad */}

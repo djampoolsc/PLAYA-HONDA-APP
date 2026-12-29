@@ -7,6 +7,8 @@ export interface User {
   dni: string;
   propertyNumber: string;
   avatarUrl?: string;
+  roleCode?: string;
+  permissions?: string[];
 }
 
 export interface LoginCredentials {
@@ -26,5 +28,6 @@ export interface RegisterPayload {
 
 export interface AuthSession {
   token: string;
+  refreshToken?: string;
   user: User;
 }

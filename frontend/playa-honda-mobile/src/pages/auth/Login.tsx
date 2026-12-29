@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
 import Field from '../../components/forms/Field';
 import PasswordField from '../../components/forms/PasswordField';
 import AuthShell from '../../components/layout/AuthShell';
-import { DEMO_CREDENTIALS } from '../../data/mock/user';
+import { DEMO_CREDENTIALS, DEMO_STAFF_CREDENTIALS } from '../../data/mock/user';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services/api/auth.service';
 import { API_CONFIG } from '../../services/api/client';
@@ -191,9 +191,10 @@ const Login: React.FC = () => {
 
         {API_CONFIG.mode === 'mock' && (
           <p className="ph-auth-demo">
-            Cuenta demo: <strong>{DEMO_CREDENTIALS.identifier}</strong>
+            Propietario: <strong>{DEMO_CREDENTIALS.identifier}</strong> / <strong>{DEMO_CREDENTIALS.password}</strong>
             <br />
-            Contraseña: <strong>{DEMO_CREDENTIALS.password}</strong>
+            Personal: <strong>{DEMO_STAFF_CREDENTIALS.identifier}</strong> /{' '}
+            <strong>{DEMO_STAFF_CREDENTIALS.password}</strong>
           </p>
         )}
 
