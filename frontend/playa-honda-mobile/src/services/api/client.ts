@@ -197,6 +197,9 @@ export async function httpRequest<T>(path: string, options: RequestOptions = {})
             accessToken: string;
             refreshToken: string;
           }>;
+          if (!refreshPayload?.data?.accessToken) {
+            throw new ApiError('El servidor no devolvió una sesión válida.', 0);
+          }
           await persistRenewedSession(
             refreshPayload.data.accessToken,
             refreshPayload.data.refreshToken,

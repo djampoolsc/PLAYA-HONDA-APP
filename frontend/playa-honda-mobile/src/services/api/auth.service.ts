@@ -105,6 +105,12 @@ export const authService = {
         method: 'POST',
         body: credentials,
       });
+      if (!response?.data?.accessToken) {
+        throw new ApiError(
+          'El servidor no devolvió una sesión válida. Revisa que VITE_API_BASE_URL apunte a la API (…/api/v1).',
+          0,
+        );
+      }
       return {
         token: response.data.accessToken,
         refreshToken: response.data.refreshToken,
