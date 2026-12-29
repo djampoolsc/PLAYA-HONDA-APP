@@ -13,6 +13,7 @@ import PageHeader from '../../components/layout/PageHeader';
 import { uploadFile } from '../../services/api/client';
 import { paymentsService } from '../../services/api/payments.service';
 import type { Payment } from '../../types/payment';
+import { formatCurrency } from '../../utils/format';
 
 const Payments: React.FC = () => {
   const [items, setItems] = useState<Payment[]>([]);
@@ -96,7 +97,7 @@ const Payments: React.FC = () => {
                 <div className="ph-list-row">
                   <div className="ph-list-main">
                     <span className="ph-list-title">{item.receiptReference}</span>
-                    <span className="ph-list-text">{item.currency} {item.amount} · {item.status}</span>
+                    <span className="ph-list-text">{formatCurrency(Number(item.amount), undefined, item.currency)} · {item.status}</span>
                   </div>
                 </div>
               </div>

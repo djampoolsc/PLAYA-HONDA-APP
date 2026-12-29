@@ -30,7 +30,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { normalizePropertyQr, servicesService } from '../../services/api/services.service';
 import type { PropertyReadingContext, ServiceReadingRecord } from '../../types/serviceReading';
 import { isReadingStaff } from '../../utils/access';
-import { getTodayKey } from '../../utils/format';
+import { formatNumber, getTodayKey } from '../../utils/format';
 import './ReadingScan.css';
 
 interface DetectedBarcode {
@@ -60,11 +60,8 @@ interface ReadingFormValues {
 type ReadingFormField = keyof ReadingFormValues;
 type ReadingFormErrors = Partial<Record<ReadingFormField, string>> & { form?: string };
 
-function formatNumber(value: number | null): string {
-  if (value === null) {
-    return '—';
-  }
-  return String(value);
+function formatValue(value: number | null): string {
+  return formatNumber(value);
 }
 
 const ReadingScan: React.FC = () => {
@@ -238,7 +235,7 @@ const ReadingScan: React.FC = () => {
         return;
       }
       if (previous !== null && parsed < previous) {
-        next[field] = `La lectura no puede ser menor a la anterior (${previous} ${unit}).`;
+        next[field] = `La lectura no puede ser menor a la anterior (${formatNumber(previous)} ${unit}).`;
       }
     };
 
@@ -423,8 +420,8 @@ const ReadingScan: React.FC = () => {
           <div className="ph-alert ph-alert--info" role="note">
             <IonIcon icon={calendarOutline} aria-hidden="true" />
             <span>
-              Hoy ya se registró una lectura para esta propiedad (luz {formatNumber(todayReading.electricityReading)} kWh ·
-              agua {formatNumber(todayReading.waterReading)} m³). Escanea otra propiedad o revisa el historial.
+              Hoy ya se registró una lectura para esta propiedad (luz {formatValue(todayReading.electricityReading)} kWh ·
+              agua {formatValue(todayReading.waterReading)} m³). Escanea otra propiedad o revisa el historial.
             </span>
           </div>
         )}
@@ -445,7 +442,7 @@ const ReadingScan: React.FC = () => {
                   Luz (kWh)
                 </span>
                 <span className="ph-reading-meter-prev">
-                  Anterior: {formatNumber(previous.electricityReading)} kWh
+                  Anterior: {formatValue(previous.electricityReading)} kWh
                 </span>
               </div>
               <Field label="Lectura actual del medidor de luz" error={errors.electricityReading}>
@@ -472,7 +469,7 @@ const ReadingScan: React.FC = () => {
                   Agua (m³)
                 </span>
                 <span className="ph-reading-meter-prev">
-                  Anterior: {formatNumber(previous.waterReading)} m³
+                  Anterior: {formatValue(previous.waterReading)} m³
                 </span>
               </div>
               <Field label="Lectura actual del medidor de agua" error={errors.waterReading}>
@@ -563,18 +560,18 @@ const ReadingScan: React.FC = () => {
                   <div className="ph-reading-detail-row">
                     <span className="ph-reading-detail-label">Luz</span>
                     <span className="ph-reading-detail-value">
-                      {formatNumber(createdReading.electricityReading)} kWh
+                      {formatValue(createdReading.electricityReading)} kWh
                       {createdReading.electricityConsumption !== null
-                        ? ` · consumo ${createdReading.electricityConsumption} kWh`
+                        ? ` · consumo ${formatValue(createdReading.electricityConsumption)} kWh`
                         : ''}
                     </span>
                   </div>
                   <div className="ph-reading-detail-row">
                     <span className="ph-reading-detail-label">Agua</span>
                     <span className="ph-reading-detail-value">
-                      {formatNumber(createdReading.waterReading)} m³
+                      {formatValue(createdReading.waterReading)} m³
                       {createdReading.waterConsumption !== null
-                        ? ` · consumo ${createdReading.waterConsumption} m³`
+                        ? ` · consumo ${formatValue(createdReading.waterConsumption)} m³`
                         : ''}
                     </span>
                   </div>

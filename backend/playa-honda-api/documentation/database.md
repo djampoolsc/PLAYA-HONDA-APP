@@ -33,6 +33,16 @@ Las semillas crean roles, permisos, usuarios demo y datos de ejemplo ficticios. 
 
 Usuarios demo (`DemoPass123!`): `admin@playahonda.test`, `staff@playahonda.test`, `residente@playahonda.test`, `seguridad@playahonda.test`, `superadmin@playahonda.test`.
 
+### Residentes (propietarios)
+
+`npm run db:seed:residents` registra en `playa_honda_app` a todos los propietarios de la base original que tienen al menos una propiedad (lectura de `Propietarios` y `Propiedades`; nunca lee `clave`). Es idempotente.
+
+- Crea un usuario `RESIDENT` activo por propietario con contraseña `DemoPass123!`.
+- Correo: el `email` del propietario; si no existe, su `usuario` si es un correo válido; si no, `<usuario>@playahonda.test` o `propietario<id_propietario>@playahonda.test`.
+- DNI: `documento` si no está vacío ni repetido en otro usuario.
+- Crea un vínculo `VERIFIED` (`ADMIN_REVIEW`) con cada propiedad del propietario.
+- El acceso también funciona con el DNI como identificador. Requiere TLS si el host es TiDB Cloud.
+
 ## Reglas
 
 - No se crean entidades TypeORM para la base original.

@@ -5,9 +5,10 @@
 
 .ph-chart-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
   margin-bottom: 14px;
 }
 
@@ -16,6 +17,7 @@
   font-family: var(--ph-font-display);
   font-size: 0.9375rem;
   font-weight: 700;
+  line-height: 1.25;
   letter-spacing: 0.015em;
   color: var(--ph-text);
 }
@@ -30,6 +32,7 @@
   flex-shrink: 0;
   padding: 3px 9px;
   font-size: 0.6563rem;
+  white-space: nowrap;
 }
 
 .ph-chart-bars {
@@ -54,6 +57,7 @@
 }
 
 .ph-chart-value {
+  min-height: 0.95em;
   font-size: 0.6875rem;
   font-weight: 700;
   color: var(--ph-text-secondary);
@@ -100,6 +104,7 @@
   font-size: 0.6563rem;
   font-weight: 600;
   color: var(--ph-text-tertiary);
+  white-space: nowrap;
   transition: color 0.16s ease;
 }
 

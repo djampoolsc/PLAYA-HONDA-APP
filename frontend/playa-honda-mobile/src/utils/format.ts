@@ -19,6 +19,25 @@ export function formatCurrency(amount: number, locale = 'es-PE', currency = 'PEN
   }).format(amount);
 }
 
+/** Número con hasta 2 decimales, por ejemplo: "14.12". */
+export function formatNumber(
+  value: number | null | undefined,
+  options: { maximumFractionDigits?: number; minimumFractionDigits?: number } = {},
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return '—';
+  }
+  return new Intl.NumberFormat('es-PE', {
+    maximumFractionDigits: options.maximumFractionDigits ?? 2,
+    minimumFractionDigits: options.minimumFractionDigits ?? 0,
+  }).format(value);
+}
+
+/** Redondea a 2 decimales para evitar errores de coma flotante. */
+export function round2(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
 /** Convierte una fecha ISO en Date local. Las fechas sin hora se toman como día local. */
 export function parseDate(value: string): Date {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {

@@ -28,7 +28,7 @@ import { API_CONFIG } from '../../services/api/client';
 import { servicesService } from '../../services/api/services.service';
 import type { UtilityReading, UtilityType } from '../../types/utility';
 import { canRecordReadings } from '../../utils/access';
-import { formatShortDate } from '../../utils/format';
+import { formatNumber, formatShortDate } from '../../utils/format';
 import { computeIndicators, getConsumption, READING_STATUS_META, UTILITY_META } from '../../utils/utilities';
 import './Services.css';
 
@@ -205,7 +205,7 @@ const Services: React.FC = () => {
                 </span>
                 <span className="ph-stat-label">Última lectura</span>
                 <span className="ph-stat-value">
-                  {indicators.latestConsumption} {activeMeta.unit}
+                  {formatNumber(indicators.latestConsumption)} {activeMeta.unit}
                 </span>
                 <span className="ph-stat-sub">{indicators.latest.period}</span>
               </div>
@@ -216,7 +216,7 @@ const Services: React.FC = () => {
                 </span>
                 <span className="ph-stat-label">Promedio mensual</span>
                 <span className="ph-stat-value">
-                  {indicators.average.toFixed(1)} {activeMeta.unit}
+                  {formatNumber(indicators.average)} {activeMeta.unit}
                 </span>
                 <span className="ph-stat-sub">{chronological.length} meses</span>
               </div>
@@ -307,14 +307,14 @@ const Services: React.FC = () => {
                         <span className="ph-reading-main">
                           <span className="ph-reading-period">{reading.period}</span>
                           <span className="ph-reading-values">
-                            Anterior {reading.previousReading} {activeMeta.unit} · Actual {reading.currentReading}{' '}
-                            {activeMeta.unit}
+                            Anterior {formatNumber(reading.previousReading)} {activeMeta.unit} · Actual{' '}
+                            {formatNumber(reading.currentReading)} {activeMeta.unit}
                           </span>
                           <span className="ph-reading-date">Lectura: {formatShortDate(reading.readingDate)}</span>
                         </span>
                         <span className="ph-reading-side">
                           <span className="ph-reading-consumption">
-                            {consumption} {activeMeta.unit}
+                            {formatNumber(consumption)} {activeMeta.unit}
                           </span>
                           <span className={`ph-badge ph-badge--${statusMeta.tone}`}>{statusMeta.label}</span>
                         </span>
@@ -353,7 +353,7 @@ const Services: React.FC = () => {
                     <span className="ph-reading-hero-sub">{detailUtilityMeta.label}</span>
                   </div>
                   <span className="ph-reading-hero-value">
-                    {getConsumption(detailReading)} {detailUtilityMeta.unit}
+                    {formatNumber(getConsumption(detailReading))} {detailUtilityMeta.unit}
                   </span>
                 </div>
 
@@ -373,19 +373,19 @@ const Services: React.FC = () => {
                   <div className="ph-reading-detail-row">
                     <span className="ph-reading-detail-label">Lectura anterior</span>
                     <span className="ph-reading-detail-value">
-                      {detailReading.previousReading} {detailUtilityMeta.unit}
+                      {formatNumber(detailReading.previousReading)} {detailUtilityMeta.unit}
                     </span>
                   </div>
                   <div className="ph-reading-detail-row">
                     <span className="ph-reading-detail-label">Lectura actual</span>
                     <span className="ph-reading-detail-value">
-                      {detailReading.currentReading} {detailUtilityMeta.unit}
+                      {formatNumber(detailReading.currentReading)} {detailUtilityMeta.unit}
                     </span>
                   </div>
                   <div className="ph-reading-detail-row">
                     <span className="ph-reading-detail-label">Consumo</span>
                     <span className="ph-reading-detail-value">
-                      {getConsumption(detailReading)} {detailUtilityMeta.unit}
+                      {formatNumber(getConsumption(detailReading))} {detailUtilityMeta.unit}
                     </span>
                   </div>
                   <div className="ph-reading-detail-row">
